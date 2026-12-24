@@ -445,35 +445,47 @@ typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute
                 Vector shift = (stepReading.features - reading.features).rowwise().sum()/reading.features.cols();
                 int dim = reading.features.rows();
                 T_iter = TransformationParameters::Identity(dim, dim);
-                for (int k = 0; k < dim; k++) T_iter(k, dim - 1) = shift(k);
+                // Set the translation only. The last row is the homogeneous
+                // coordinate, and its entry in the transform stays 1.
+                for (int k = 0; k < dim - 1; k++) T_iter(k, dim - 1) = shift(k);
 
-                // Apply the translation
-                stepReading = reading;
-		this->transformations.apply(stepReading, T_iter);
+                // With a point-to-plane minimizer this translation is final.
+                // The step below must not be used then. It moves the reading
+                // toward the nearest reference points, and between two clouds
+                // on regular grids the translation along the surface comes out
+                // as the offset between the two grids.
+                const bool usePlanes
+                  = (this->errorMinimizer->className.find("PointToPlane") != std::string::npos);
+                if (!usePlanes) {
 
-                // Improve the translation by doing another
-                // match against the reference.
+                        // Apply the translation
+                        stepReading = reading;
+			this->transformations.apply(stepReading, T_iter);
 
-		// Match to closest point in Reference
-		const Matches matches(
-			this->matcher->findClosests(stepReading)
-		);
+                        // Improve the translation by doing another
+                        // match against the reference.
 
-		//-----------------------------
-		// Detect outliers
-		const OutlierWeights outlierWeights(
-			this->outlierFilters.compute(stepReading, reference, matches)
-		);
+			// Match to closest point in Reference
+			const Matches matches(
+				this->matcher->findClosests(stepReading)
+			);
 
-		assert(outlierWeights.rows() == matches.ids.rows());
-		assert(outlierWeights.cols() == matches.ids.cols());
+			//-----------------------------
+			// Detect outliers
+			const OutlierWeights outlierWeights(
+				this->outlierFilters.compute(stepReading, reference, matches)
+			);
 
-                typename ErrorMinimizer::ErrorElements& mPts
-                  = this->errorMinimizer->getMatchedPoints
-                  (stepReading, reference, matches, outlierWeights);
-                shift = (mPts.reference.features - mPts.reading.features).rowwise().sum()/mPts.reading.features.cols();
+			assert(outlierWeights.rows() == matches.ids.rows());
+			assert(outlierWeights.cols() == matches.ids.cols());
 
-                for (int k = 0; k < dim; k++) T_iter(k, dim - 1) += shift(k);
+                        typename ErrorMinimizer::ErrorElements& mPts
+                          = this->errorMinimizer->getMatchedPoints
+                          (stepReading, reference, matches, outlierWeights);
+                        shift = (mPts.reference.features - mPts.reading.features).rowwise().sum()/mPts.reading.features.cols();
+
+                        for (int k = 0; k < dim - 1; k++) T_iter(k, dim - 1) += shift(k);
+                }
         }
 
 	this->inspector->addStat("IterationsCount", iterationCount);
