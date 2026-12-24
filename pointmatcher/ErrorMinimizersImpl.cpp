@@ -76,7 +76,7 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
 	//const int ptsCount(mPts.reading.features.cols()); //Both point clouds have now the same number of (matched) point
 
 	// Compute the (weighted) mean of each point cloud
-	const Vector& w = mPts.weights;
+	const Vector w = mPts.weights.row(0).transpose();
 	const T w_sum_inv = T(1.)/w.sum();
 	
 // FIXME: remove those statements onces the multiplication with rowwise() is more spread on OS
@@ -174,7 +174,7 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
 	//const int ptsCount(mPts.reading.features.cols()); //Both point clouds have now the same number of (matched) point
 
 	// Compute the (weighted) mean of each point cloud
-	const Vector& w = mPts.weights;
+	const Vector w = mPts.weights.row(0).transpose();
 	const T w_sum_inv = T(1.)/w.sum();
         
 // FIXME: remove those statements onces the multiplication with rowwise() is more spread on OS
