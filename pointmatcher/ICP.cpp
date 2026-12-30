@@ -93,7 +93,10 @@ void PointMatcher<T>::ICPChainBase::initRefTree
   os.str(""); os << 10;  p["knn"] = os.str();
 
   if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane"){
-    if (highest_accuracy)
+    // Use the normals the caller put in the reference cloud, if any
+    if (reference.descriptorExists("normals"))
+      this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
+    else if (highest_accuracy)
       this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter(p));
     else
       this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SamplingSurfaceNormalDataPointsFilter(p));
