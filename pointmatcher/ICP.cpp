@@ -93,7 +93,8 @@ void PointMatcher<T>::ICPChainBase::initRefTree
   os.str(""); os << 10;  p["knn"] = os.str();
 
   if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane"){
-    // Use the normals the caller put in the reference cloud, if any
+    // Use the normals the caller put in the reference cloud, if any. ASP does this
+    // for two DEMs, finding each normal from the DEM grid, with no kNN search.
     if (reference.descriptorExists("normals"))
       this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
     else if (highest_accuracy)
