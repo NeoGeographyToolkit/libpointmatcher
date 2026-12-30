@@ -59,15 +59,6 @@ struct DataPointsFiltersImpl {
       return "Does nothing.";
     }
 
-    //inline static const ParametersDoc availableParameters()
-    //{
-    // return ParametersDoc({
-    // ( "param1", "Description of the parameter", "defaultValue", "minValue", "maxValue", type of the parameter )
-    // ) "param2", "Description of the parameter", "defaultValue", "minValue", "maxValue", type of the parameter )
-    // ;
-    //}
-    //! Constructor, uses parameter interface
-    //IdentityDataPointsFilter(const Parameters& params = Parameters());
 
     virtual DataPoints filter(const DataPoints& input);
     virtual void inPlaceFilter(DataPoints& cloud);

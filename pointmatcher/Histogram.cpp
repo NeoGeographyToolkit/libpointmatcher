@@ -84,7 +84,6 @@ Histogram<T>::~Histogram() {
       for (size_t i = 0; i < binCount; ++i) {
         const T v(minV + i * (maxV - minV) / T(binCount));
         std::cerr << "  " << std::setw(10) << v << " (" << std::setw(6) << bins[i] << ") : ";
-        //std::cerr << (bins[i] * 60) / maxBinC << " " ;
         if (maxBinC > 0) {
           for (size_t j = 0; j < (bins[i] * 60) / maxBinC; ++j)
             std::cerr << "*";
@@ -101,7 +100,6 @@ vector<uint64_t> Histogram<T>::computeStats(T& meanV, T& varV, T& medianV, T& lo
   typedef typename std::vector<T>::iterator Iterator;
   vector<uint64_t> bins(binCount, 0);
 
-  //assert(this->size() > 0);
   if (this->size() > 0) {
     // basic stats
     meanV = 0;
@@ -126,7 +124,6 @@ vector<uint64_t> Histogram<T>::computeStats(T& meanV, T& varV, T& medianV, T& lo
       const T v((*this)[i]);
       varV += (v - meanV) * (v - meanV);
       const size_t index((v - minV) * (binCount) / ((maxV - minV) * (1 + std::numeric_limits<T>::epsilon() * 10)));
-      //std::cerr << "adding value " << v << " to index " << index << std::endl;
       ++bins[index];
       maxBinC = std::max<uint64_t>(maxBinC, bins[index]);
     }

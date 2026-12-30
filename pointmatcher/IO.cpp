@@ -123,18 +123,6 @@ CsvElements parseCsvWithHeader(const std::string& fileName) {
     lineCount++;
   }
 
-  // Use for debug
-
-  //for(auto it = data.begin(); it!=data.end(); it++)
-  //{
-  // cout << "--------------------------" << endl;
-  // cout << "Header: |" << (*it).first << "|" << endl;
-  // //for(unsigned i=0; i<(*it).second.size(); i++)
-  // //{
-  // // cout << (*it).second[i] << endl;
-  // //}
-  //}
-
   return data;
 }
 
@@ -171,20 +159,10 @@ PointMatcherIO<T>::FileInfoVector::FileInfoVector() {
 */
 template<typename T>
 PointMatcherIO<T>::FileInfoVector::FileInfoVector(const std::string& fileName, std::string dataPath, std::string configPath) {
-  if (dataPath.empty()) {
-#if BOOST_FILESYSTEM_VERSION >= 3
+  if (dataPath.empty())
     dataPath = boost::filesystem::path(fileName).parent_path().string();
-#else
-    dataPath = boost::filesystem::path(fileName).parent_path().file_string();
-#endif
-  }
-  if (configPath.empty()) {
-#if BOOST_FILESYSTEM_VERSION >= 3
+  if (configPath.empty())
     configPath = boost::filesystem::path(fileName).parent_path().string();
-#else
-    configPath = boost::filesystem::path(fileName).parent_path().file_string();
-#endif
-  }
 
   const CsvElements data = parseCsvWithHeader(fileName);
 
@@ -268,11 +246,7 @@ std::string PointMatcherIO<T>::FileInfoVector::localToGlobalFileName(const std::
   std::string globalFileName(fileName);
   if (!boost::filesystem::exists(globalFileName)) {
     const boost::filesystem::path globalFilePath(boost::filesystem::path(parentPath) / boost::filesystem::path(fileName));
-#if BOOST_FILESYSTEM_VERSION >= 3
     globalFileName = globalFilePath.string();
-#else
-    globalFileName = globalFilePath.file_string();
-#endif
   }
   validateFile(globalFileName);
   return globalFileName;
@@ -1263,18 +1237,10 @@ typename PointMatcherIO<T>::DataPoints PointMatcherIO<T>::loadPCD(const string& 
 template PointMatcherIO<float>::DataPoints PointMatcherIO<float>::loadPCD(const string& fileName);
 template PointMatcherIO<double>::DataPoints PointMatcherIO<double>::loadPCD(const string& fileName);
 
-//template
-//PointMatcherIO<float>::DataPoints PointMatcherIO<float>::loadPCD(istream& is);
-//template
-//PointMatcherIO<double>::DataPoints PointMatcherIO<double>::loadPCD(istream& is);
-
 //! @brief Load PCD file
 //! @see loadPCD()
 template<typename T>
 typename PointMatcherIO<T>::DataPoints PointMatcherIO<T>::loadPCD(std::istream& is) {
-
-  //typedef typename DataPoints::Label Label;
-  //typedef typename DataPoints::Labels Labels;
 
   size_t numFields = 0;
   size_t numDataFields = 0; // takes into account the cound of each field for multi row descriptors
@@ -1347,18 +1313,6 @@ typename PointMatcherIO<T>::DataPoints PointMatcherIO<T>::loadPCD(std::istream& 
         throw runtime_error("PCD Parse Error: x field or y field not defined");
       if (tokens.size() - 1 != numFields)
         throw runtime_error("PCD Parse Error: size not defined for all fields");
-
-      // try {
-      // xFieldBytes = boost::lexical_cast<int>(tokens[xFieldCol + 1]);
-      // yFieldBytes = boost::lexical_cast<int>(tokens[yFieldCol + 1]);
-      // if (zFieldCol > -1)
-      // zFieldBytes = boost::lexical_cast<int>(tokens[zFieldCol + 1]);
-      // }
-      // catch (boost::bad_lexical_cast& e)
-      // {
-      // throw runtime_error("PCD Parse Error: invalid size field");
-      // }
-
     }
 
     else if (tokens[0] == "TYPE") {

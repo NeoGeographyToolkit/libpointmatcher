@@ -76,16 +76,10 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
   const Vector w = mPts.weights.row(0).transpose();
   const T w_sum_inv = T(1.) / w.sum();
 
-// FIXME: remove those statements onces the multiplication with rowwise() is more spread on OS
-#if EIGEN_MAJOR_VERSION > 0
   const Vector meanReading =
     (mPts.reading.features.topRows(dimCount - 1).array().rowwise() * w.array().transpose()).rowwise().sum() * w_sum_inv;
   const Vector meanReference =
     (mPts.reference.features.topRows(dimCount - 1).array().rowwise() * w.array().transpose()).rowwise().sum() * w_sum_inv;
-#else
-  const Vector meanReading = mPts.reading.features.topRows(dimCount - 1).cwiseProduct(w.replicate(dimCount - 1, 1)).rowwise().sum() * w_sum_inv;
-  const Vector meanReference = mPts.reference.features.topRows(dimCount - 1).cwiseProduct(w.replicate(dimCount - 1, 1)).rowwise().sum() * w_sum_inv;
-#endif
 
   // Remove the mean from the point clouds
   mPts.reading.features.topRows(dimCount - 1).colwise() -= meanReading;
@@ -167,16 +161,10 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
   const Vector w = mPts.weights.row(0).transpose();
   const T w_sum_inv = T(1.) / w.sum();
 
-// FIXME: remove those statements onces the multiplication with rowwise() is more spread on OS
-#if EIGEN_MAJOR_VERSION > 0
   const Vector meanReading =
     (mPts.reading.features.topRows(dimCount - 1).array().rowwise() * w.array().transpose()).rowwise().sum() * w_sum_inv;
   const Vector meanReference =
     (mPts.reference.features.topRows(dimCount - 1).array().rowwise() * w.array().transpose()).rowwise().sum() * w_sum_inv;
-#else
-  const Vector meanReading = mPts.reading.features.topRows(dimCount - 1).cwiseProduct(w.replicate(dimCount - 1, 1)).rowwise().sum() * w_sum_inv;
-  const Vector meanReference = mPts.reference.features.topRows(dimCount - 1).cwiseProduct(w.replicate(dimCount - 1, 1)).rowwise().sum() * w_sum_inv;
-#endif
 
   // Remove the mean from the point clouds
   mPts.reading.features.topRows(dimCount - 1).colwise() -= meanReading;
@@ -304,11 +292,6 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
 
   // Unadjust covariance A = wF * F'
   const Matrix A = wF * F.transpose();
-  if (A.fullPivHouseholderQr().rank() != A.rows()) {
-    // TODO: handle that properly
-    //throw ConvergenceError("encountered singular while minimizing point to plane distance");
-  }
-
   const Matrix deltas = mPts.reading.features - mPts.reference.features;
 
   // dot product of dot = dot(deltas, normals)
@@ -502,11 +485,6 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
 
   // Unadjust covariance A = wF * F'
   const Matrix A = wF * F.transpose();
-  if (A.fullPivHouseholderQr().rank() != A.rows()) {
-    // TODO: handle that properly
-    //throw ConvergenceError("encountered singular while minimizing point to plane distance");
-  }
-
   const Matrix deltas = mPts.reading.features - mPts.reference.features;
 
   // dot product of dot = dot(deltas, normals)
@@ -874,11 +852,6 @@ typename PointMatcher<T>::TransformationParameters ErrorMinimizersImpl<T>::Point
 
   // Unadjust covariance A = wF * F'
   const Matrix A = wF * F.transpose();
-  if (A.fullPivHouseholderQr().rank() != A.rows()) {
-    // TODO: handle that properly
-    //throw ConvergenceError("encountered singular while minimizing point to plane distance");
-  }
-
   const Matrix deltas = mPts.reading.features - mPts.reference.features;
 
   // dot product of dot = dot(deltas, normals)

@@ -299,25 +299,9 @@ typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute
   timer t; // Print how long take the algo
   const int dim(referenceIn.features.rows());
 
-  // Apply reference filters
-  // reference is express in frame <refIn>
-  //DataPoints reference(referenceIn);
-  //this->referenceDataPointsFilters.init();
-  //this->referenceDataPointsFilters.apply(reference);
-
-  // Create intermediate frame at the center of mass of reference pts cloud
-  //  this help to solve for rotations
-  //const int nbPtsReference = referenceIn.features.cols();
-  //const Vector meanReference = referenceIn.features.rowwise().sum() / nbPtsReference;
   TransformationParameters T_refIn_refMean(Matrix::Identity(dim, dim));
-  //T_refIn_refMean.block(0,dim-1, dim-1, 1) = meanReference.head(dim-1);
 
-  // Reajust reference position:
-  // from here reference is express in frame <refMean>
-  // Shortcut to do T_refIn_refMean.inverse() * reference
-  //reference.features.topRows(dim-1).colwise() -= meanReference.head(dim-1);
-
-  // Init matcher with reference points center on its mean
+  // Init the matcher with the reference points
   this->matcher->init(referenceIn);
 
   // statistics on last step
@@ -340,10 +324,9 @@ typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute
   bool computeTranslationOnly) {
   timer t; // Print how long take the algo
 
-        // Apply readings filters
-        // reading is express in frame <dataIn>
+  // Apply readings filters
+  // reading is express in frame <dataIn>
   DataPoints reading(readingIn);
-  //const int nbPtsReading = reading.features.cols();
   this->readingDataPointsFilters.init();
   this->readingDataPointsFilters.apply(reading);
   readingFiltered = reading;
@@ -400,8 +383,6 @@ typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute
     assert(outlierWeights.rows() == matches.ids.rows());
     assert(outlierWeights.cols() == matches.ids.cols());
 
-    //cout << "outlierWeights: " << outlierWeights << "\n";
-
     //-----------------------------
     // Dump
     this->inspector->dumpIteration(
@@ -411,15 +392,7 @@ typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute
     // Error minimization
     // equivalent to:
     //   T_iter(i+1)_iter(0) = T_iter(i+1)_iter(i) * T_iter(i)_iter(0)
-    T_iter = this->errorMinimizer->compute(
-               stepReading, reference, outlierWeights, matches) *
-             T_iter;
-
-    // Old version
-    //T_iter = T_iter * this->errorMinimizer->compute(
-    // stepReading, reference, outlierWeights, matches);
-
-    // in test
+    T_iter = this->errorMinimizer->compute(stepReading, reference, outlierWeights, matches) * T_iter;
 
     this->transformationCheckers.check(T_iter, iterate);
 

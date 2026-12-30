@@ -188,8 +188,6 @@ T OutlierFiltersImpl<T>::VarTrimmedDistOutlierFilter::optimizeInlierRatio(const 
   FRMS.minCoeff(&minIndex);
   const T optRatio = (float)(minIndex + minEl) / (float)points_nbr;
 
-  //cout << "Optimized ratio: " << optRatio << endl;
-
   return optRatio;
 }
 
@@ -242,7 +240,6 @@ typename PointMatcher<T>::OutlierWeights OutlierFiltersImpl<T>::SurfaceNormalOut
 
     w = Matrix::Ones(input.dists.rows(), input.dists.cols());
   }
-  //abort();
   return w;
 }
 

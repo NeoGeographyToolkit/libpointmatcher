@@ -432,7 +432,6 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
   const int dimDensities(1);
   const int dimEigValues(featDim - 1);
   const int dimEigVectors((featDim - 1) * (featDim - 1));
-  //const int dimMatchedIds(knn);
 
   boost::optional<View> normals;
   boost::optional<View> densities;
@@ -459,12 +458,6 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
     eigenValues = cloud.getDescriptorViewByName("eigValues");
   if (keepEigenVectors)
     eigenVectors = cloud.getDescriptorViewByName("eigVectors");
-  // TODO: implement keepMatchedIds
-  // if (keepMatchedIds)
-  // {
-  // cloud.allocateDescriptor("normals", dimMatchedIds);
-  // matchedValues = cloud.getDescriptorViewByName("normals");
-  // }
 
   // Build kd-tree
   Parametrizable::Parameters param;
@@ -503,7 +496,6 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
 #ifdef _OPENMP
         boost::unique_lock<std::mutex> w_lock(WriteLock);
 #endif
-        //std::cout << "WARNING: Matrix C needed for eigen decomposition is degenerated. Expected cause: no noise in data" << std::endl;
         ++degenerateCount;
       }
     }
@@ -562,14 +554,6 @@ template<typename T>
 T DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::computeDensity(const Matrix NN) {
   //volume in meter
   T volume = (4. / 3.) * M_PI * std::pow(NN.colwise().norm().maxCoeff(), 3);
-
-  //volume in decimeter
-  //T volume = (4./3.)*M_PI*std::pow(NN.colwise().norm().maxCoeff()*10.0, 3);
-  //const T minVolume = 4.18e-9; // minimum of volume of one millimeter radius
-  //const T minVolume = 0.42; // minimum of volume of one centimeter radius (in dm^3)
-
-  //if(volume < minVolume)
-  // volume = minVolume;
 
   return T(NN.cols()) / (volume);
 }

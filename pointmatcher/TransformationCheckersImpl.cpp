@@ -61,8 +61,6 @@ template<typename T>
 void TransformationCheckersImpl<T>::CounterTransformationChecker::check(const TransformationParameters& parameters, bool& iterate) {
   this->conditionVariables(0)++;
 
-  //std::cout << "Iter: " << this->conditionVariables(0) << " / " << this->limits(0) << std::endl;
-  //cerr << parameters << endl;
 
   if (this->conditionVariables(0) >= this->limits(0))
     iterate = false;
@@ -130,8 +128,6 @@ void TransformationCheckersImpl<T>::DifferentialTransformationChecker::check(con
       iterate = false;
   }
 
-  //std::cout << "Abs Rotation: " << this->conditionVariables(0) << " / " << this->limits(0) << std::endl;
-  //std::cout << "Abs Translation: " << this->conditionVariables(1) << " / " << this->limits(1) << std::endl;
 
   if (boost::math::isnan(this->conditionVariables(0)))
     throw ConvergenceError("abs rotation norm not a number");
