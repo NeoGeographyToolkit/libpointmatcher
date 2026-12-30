@@ -486,6 +486,7 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
     const Matrix C(NN * NN.transpose());
     Vector eigenVa = Vector::Identity(featDim - 1, 1);
     Matrix eigenVe = Matrix::Identity(featDim - 1, featDim - 1);
+    bool degenerate = false;
     // Ensure that the matrix is suited for eigenvalues calculation
     if (keepNormals || keepEigenValues || keepEigenVectors) {
       if (C.fullPivHouseholderQr().rank() + 1 >= featDim - 1) {
@@ -493,6 +494,7 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
         eigenVa = solver.eigenvalues().real();
         eigenVe = solver.eigenvectors().real();
       } else {
+        degenerate = true;
 #ifdef _OPENMP
         boost::unique_lock<std::mutex> w_lock(WriteLock);
 #endif
@@ -500,7 +502,11 @@ void DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter::inPlaceFilter(
       }
     }
 
-    if (keepNormals)
+    // Coincident or collinear neighbors have no normal. A zero normal makes the
+    // point add nothing to point-to-plane.
+    if (keepNormals && degenerate)
+      normals->col(i) = Vector::Zero(featDim - 1);
+    else if (keepNormals)
       normals->col(i) = computeNormal(eigenVa, eigenVe);
     if (keepDensities)
       (*densities)(0, i) = computeDensity(NN);
