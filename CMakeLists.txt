@@ -93,7 +93,6 @@ set(POINTMATCHER_SRC
 	pointmatcher/Matches.cpp
 	pointmatcher/ICP.cpp
 	pointmatcher/Registry.cpp
-	pointmatcher/Registrar.cpp
 	pointmatcher/DataPointsFilter.cpp
 	pointmatcher/Matcher.cpp
 	pointmatcher/OutlierFilter.cpp
