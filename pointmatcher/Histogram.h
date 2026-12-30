@@ -40,27 +40,24 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string>
 #include <stdint.h>
 
-namespace PointMatcherSupport
-{
-	template<typename T>
-	struct Histogram: public std::vector<T>
-	{
-		const size_t binCount;
-		const std::string name;
-		const std::string filePrefix;
-		const bool dumpStdErrOnExit;
-		
-		Histogram(const size_t binCount, const std::string& name, const std::string& 
-		filePrefix, const bool dumpStdErrOnExit);
-		
-		virtual ~Histogram();
-		
-		//! This function compute statistics and writes them into the variables passed as reference
-		std::vector<uint64_t> computeStats(T& meanV, T& varV, T& medianV, T& lowQt, T& highQt, T& minV, T& maxV, uint64_t& maxBinC);
-		
-		void dumpStats(std::ostream& os);
-		void dumpStatsHeader(std::ostream& os) const;
-	};
+namespace PointMatcherSupport {
+template<typename T>
+struct Histogram: public std::vector<T> {
+  const size_t binCount;
+  const std::string name;
+  const std::string filePrefix;
+  const bool dumpStdErrOnExit;
+
+  Histogram(const size_t binCount, const std::string& name, const std::string& filePrefix, const bool dumpStdErrOnExit);
+
+  virtual ~Histogram();
+
+  //! This function compute statistics and writes them into the variables passed as reference
+  std::vector<uint64_t> computeStats(T& meanV, T& varV, T& medianV, T& lowQt, T& highQt, T& minV, T& maxV, uint64_t& maxBinC);
+
+  void dumpStats(std::ostream& os);
+  void dumpStatsHeader(std::ostream& os) const;
+};
 } // namespace PointMatcherSupport
 
 #endif // __POINTMATCHER_HISTOGRAM_H

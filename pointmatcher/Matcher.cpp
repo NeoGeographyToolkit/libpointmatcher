@@ -38,34 +38,27 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //! Construct without parameter
 template<typename T>
-PointMatcher<T>::Matcher::Matcher():
-	visitCounter(0)
-{}
+PointMatcher<T>::Matcher::Matcher(): visitCounter(0) {}
 
 //! Construct with parameters
 template<typename T>
-PointMatcher<T>::Matcher::Matcher(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Parametrizable(className,paramsDoc,params),
-	visitCounter(0)
-{}
+PointMatcher<T>::Matcher::Matcher(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Parametrizable(className, paramsDoc, params),
+                                                                                                                          visitCounter(0) {}
 
 //! virtual destructor
 template<typename T>
-PointMatcher<T>::Matcher::~Matcher()
-{}
+PointMatcher<T>::Matcher::~Matcher() {}
 
 //! Reset the visit counter
 template<typename T>
-void PointMatcher<T>::Matcher::resetVisitCount()
-{
-	visitCounter = 0;
+void PointMatcher<T>::Matcher::resetVisitCount() {
+  visitCounter = 0;
 }
 
 //! Return the visit counter
 template<typename T>
-unsigned long PointMatcher<T>::Matcher::getVisitCount() const
-{
-	return visitCounter;
+unsigned long PointMatcher<T>::Matcher::getVisitCount() const {
+  return visitCounter;
 }
 
 template struct PointMatcher<float>::Matcher;

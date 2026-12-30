@@ -48,51 +48,49 @@ using namespace std;
 using namespace PointMatcherSupport;
 
 //! Construct an invalid--module-type exception
-InvalidModuleType::InvalidModuleType(const std::string& reason):
-	runtime_error(reason)
-{}
+InvalidModuleType::InvalidModuleType(const std::string& reason): runtime_error(reason) {}
 
 //! Protected contstructor, to prevent the creation of this object
 template<typename T>
-PointMatcher<T>::ICPChainBase::ICPChainBase():
-	prefilteredReadingPtsCount(0),
-	prefilteredReferencePtsCount(0)
-{}
+PointMatcher<T>::ICPChainBase::ICPChainBase(): prefilteredReadingPtsCount(0),
+                                               prefilteredReferencePtsCount(0) {}
 
 //! virtual desctructor
 template<typename T>
-PointMatcher<T>::ICPChainBase::~ICPChainBase()
-{
+PointMatcher<T>::ICPChainBase::~ICPChainBase() {
 }
 
 //! Clean chain up, empty all filters and delete associated objects
 template<typename T>
-void PointMatcher<T>::ICPChainBase::cleanup()
-{
-	transformations.clear();
-	readingDataPointsFilters.clear();
-	readingStepDataPointsFilters.clear();
-	referenceDataPointsFilters.clear();
-	//matcher.reset(); // don't destroy the already created tree
-	outlierFilters.clear();
-	errorMinimizer.reset();
-	transformationCheckers.clear();
-	inspector.reset();
+void PointMatcher<T>::ICPChainBase::cleanup() {
+  transformations.clear();
+  readingDataPointsFilters.clear();
+  readingStepDataPointsFilters.clear();
+  referenceDataPointsFilters.clear();
+  //matcher.reset(); // don't destroy the already created tree
+  outlierFilters.clear();
+  errorMinimizer.reset();
+  transformationCheckers.clear();
+  inspector.reset();
 }
 
 template<typename T>
-void PointMatcher<T>::ICPChainBase::initRefTree
-(DataPoints& reference, std::string alignment_method,
- bool highest_accuracy, bool verbose){
+void PointMatcher<T>::ICPChainBase::initRefTree(DataPoints& reference, std::string alignment_method,
+                                                bool highest_accuracy, bool verbose) {
 
   this->cleanup();
 
   Parameters p;
-  ostringstream os; os.precision(16);
-  os.str(""); os << 1.0; p["ratio"] = os.str();
-  os.str(""); os << 10;  p["knn"] = os.str();
+  ostringstream os;
+  os.precision(16);
+  os.str("");
+  os << 1.0;
+  p["ratio"] = os.str();
+  os.str("");
+  os << 10;
+  p["knn"] = os.str();
 
-  if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane"){
+  if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane") {
     // Use the normals the caller put in the reference cloud, if any. ASP does this
     // for two DEMs, finding each normal from the DEM grid, with no kNN search.
     if (reference.descriptorExists("normals"))
@@ -101,7 +99,7 @@ void PointMatcher<T>::ICPChainBase::initRefTree
       this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SurfaceNormalDataPointsFilter(p));
     else
       this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SamplingSurfaceNormalDataPointsFilter(p));
-  }else{
+  } else {
     // For point-to-point minimizer, there is no need to compute the normals, that is very slow
     this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
   }
@@ -111,7 +109,7 @@ void PointMatcher<T>::ICPChainBase::initRefTree
 
   // Apply reference filters, it changes the reference and
   // creates the tree.
-  if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane"){
+  if (alignment_method == "point-to-plane" || alignment_method == "similarity-point-to-plane") {
     this->referenceDataPointsFilters.init();
     this->referenceDataPointsFilters.apply(reference);
   }
@@ -121,18 +119,28 @@ void PointMatcher<T>::ICPChainBase::initRefTree
 }
 
 template<typename T>
-void PointMatcher<T>::ICPChainBase::setParams
-(std::string output_prefix,
- int numIter, double outlierRatio, double rotationError, double translationError,
- std::string alignment_method, bool verbose){
+void PointMatcher<T>::ICPChainBase::setParams(std::string output_prefix,
+                                              int numIter, double outlierRatio, double rotationError, double translationError,
+                                              std::string alignment_method, bool verbose) {
 
   Parameters p1, p2, p3, p4;
-  ostringstream os; os.precision(16);
-  os.str(""); os << 1.0;              p1["prob"] = os.str();
-  os.str(""); os << outlierRatio;     p2["ratio"] = os.str();
-  os.str(""); os << numIter;          p3["maxIterationCount"] = os.str();
-  os.str(""); os << rotationError;    p4["minDiffRotErr"] = os.str();
-  os.str(""); os << translationError; p4["minDiffTransErr"] = os.str();
+  ostringstream os;
+  os.precision(16);
+  os.str("");
+  os << 1.0;
+  p1["prob"] = os.str();
+  os.str("");
+  os << outlierRatio;
+  p2["ratio"] = os.str();
+  os.str("");
+  os << numIter;
+  p3["maxIterationCount"] = os.str();
+  os.str("");
+  os << rotationError;
+  p4["minDiffRotErr"] = os.str();
+  os.str("");
+  os << translationError;
+  p4["minDiffTransErr"] = os.str();
 
   this->cleanup();
 
@@ -141,7 +149,7 @@ void PointMatcher<T>::ICPChainBase::setParams
     this->transformations.push_back(new typename TransformationsImpl<T>::RigidTransformation());
   else
     this->transformations.push_back(new typename TransformationsImpl<T>::SimilarityTransformation());
-  
+
   this->readingDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::RandomSamplingDataPointsFilter(p1));
   this->outlierFilters.push_back(new typename OutlierFiltersImpl<T>::TrimmedDistOutlierFilter(p2));
 
@@ -155,7 +163,7 @@ void PointMatcher<T>::ICPChainBase::setParams
     this->errorMinimizer.reset(new typename ErrorMinimizersImpl<T>::PointToPlaneSimilarityErrorMinimizer());
   else
     throw runtime_error("Unsupported alignment method: " + alignment_method);
-  
+
   this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::CounterTransformationChecker(p3));
   this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::DifferentialTransformationChecker(p4));
 
@@ -168,477 +176,441 @@ void PointMatcher<T>::ICPChainBase::setParams
     logger.reset(new FileLogger());
 }
 
-
 //! Construct an ICP algorithm that works in most of the cases
 template<typename T>
-void PointMatcher<T>::ICPChainBase::setDefault()
-{
-	this->cleanup();
-	
-	this->transformations.push_back(new typename TransformationsImpl<T>::RigidTransformation());
-	this->readingDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::RandomSamplingDataPointsFilter());
-	this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SamplingSurfaceNormalDataPointsFilter());
-	this->outlierFilters.push_back(new typename OutlierFiltersImpl<T>::TrimmedDistOutlierFilter());
-	this->matcher.reset(new typename MatchersImpl<T>::KDTreeMatcher());
-	this->errorMinimizer.reset(new typename ErrorMinimizersImpl<T>::PointToPlaneErrorMinimizer());
-	this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::CounterTransformationChecker());
-	this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::DifferentialTransformationChecker());
-	this->inspector.reset(new typename InspectorsImpl<T>::NullInspector);
+void PointMatcher<T>::ICPChainBase::setDefault() {
+  this->cleanup();
+
+  this->transformations.push_back(new typename TransformationsImpl<T>::RigidTransformation());
+  this->readingDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::RandomSamplingDataPointsFilter());
+  this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::SamplingSurfaceNormalDataPointsFilter());
+  this->outlierFilters.push_back(new typename OutlierFiltersImpl<T>::TrimmedDistOutlierFilter());
+  this->matcher.reset(new typename MatchersImpl<T>::KDTreeMatcher());
+  this->errorMinimizer.reset(new typename ErrorMinimizersImpl<T>::PointToPlaneErrorMinimizer());
+  this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::CounterTransformationChecker());
+  this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::DifferentialTransformationChecker());
+  this->inspector.reset(new typename InspectorsImpl<T>::NullInspector);
 }
 
 template<typename T>
-void PointMatcher<T>::ICPChainBase::initICP(){
+void PointMatcher<T>::ICPChainBase::initICP() {
 
-        this->cleanup();
+  this->cleanup();
 
-	this->transformations.push_back(new typename TransformationsImpl<T>::RigidTransformation());
-	this->readingDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter()); 
-	this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
+  this->transformations.push_back(new typename TransformationsImpl<T>::RigidTransformation());
+  this->readingDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
+  this->referenceDataPointsFilters.push_back(new typename DataPointsFiltersImpl<T>::IdentityDataPointsFilter());
 
-	this->errorMinimizer.reset(new typename ErrorMinimizersImpl<T>::PointToPlaneErrorMinimizer());
-	this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::CounterTransformationChecker());
-	this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::DifferentialTransformationChecker());
-	this->inspector.reset(new typename InspectorsImpl<T>::NullInspector);
-
+  this->errorMinimizer.reset(new typename ErrorMinimizersImpl<T>::PointToPlaneErrorMinimizer());
+  this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::CounterTransformationChecker());
+  this->transformationCheckers.push_back(new typename TransformationCheckersImpl<T>::DifferentialTransformationChecker());
+  this->inspector.reset(new typename InspectorsImpl<T>::NullInspector);
 }
 
 template<typename T>
-void PointMatcher<T>::ICPChainBase::filterGrossOutliersAndCalcErrors
-(const DataPoints& referenceIn, double maxDistSq,
- DataPoints& reading, Matrix & errors // in-out
- ){
+void PointMatcher<T>::ICPChainBase::filterGrossOutliersAndCalcErrors(const DataPoints& referenceIn, double maxDistSq,
+                                                                     DataPoints& reading, Matrix& errors // in-out
+) {
 
-        // Remove points in reading further than sqrt(maxDistSq) from reference.
+  // Remove points in reading further than sqrt(maxDistSq) from reference.
 
-        initICP();
+  initICP();
 
-        typedef Parametrizable::Parameters Parameters;
-        Parameters p;
-        ostringstream os; os.precision(16); os << maxDistSq;
-        p["maxDist"] = os.str();
-        this->outlierFilters.clear();
-	this->outlierFilters.push_back(new typename OutlierFiltersImpl<T>::MaxDistOutlierFilter(p));
+  typedef Parametrizable::Parameters Parameters;
+  Parameters p;
+  ostringstream os;
+  os.precision(16);
+  os << maxDistSq;
+  p["maxDist"] = os.str();
+  this->outlierFilters.clear();
+  this->outlierFilters.push_back(new typename OutlierFiltersImpl<T>::MaxDistOutlierFilter(p));
 
-        // Match to closest point in Reference
-        const Matches matches = this->matcher->findClosests(reading);
+  // Match to closest point in Reference
+  const Matches matches = this->matcher->findClosests(reading);
 
-        //-----------------------------
-        // Detect outliers
-        const OutlierWeights outlierWeights
-          (
-           this->outlierFilters.compute(reading, referenceIn, matches)
-           );
+  //-----------------------------
+  // Detect outliers
+  const OutlierWeights outlierWeights(
+    this->outlierFilters.compute(reading, referenceIn, matches));
 
-        assert(outlierWeights.rows() == matches.ids.rows());
-        assert(outlierWeights.cols() == matches.ids.cols());
+  assert(outlierWeights.rows() == matches.ids.rows());
+  assert(outlierWeights.cols() == matches.ids.cols());
 
-	typename ErrorMinimizer::ErrorElements& mPts
-          = this->errorMinimizer->getMatchedPoints(reading, referenceIn,
-                                                   matches, outlierWeights);
+  typename ErrorMinimizer::ErrorElements& mPts = this->errorMinimizer->getMatchedPoints(reading, referenceIn,
+                                                                                        matches, outlierWeights);
 
-        errors = mPts.matches.dists.cwiseSqrt(); // take square root
-        reading = mPts.reading;
+  errors = mPts.matches.dists.cwiseSqrt(); // take square root
+  reading = mPts.reading;
 }
-
 
 //! Return the remaining number of points in reading after prefiltering but before the iterative process
 template<typename T>
-unsigned PointMatcher<T>::ICPChainBase::getPrefilteredReadingPtsCount() const
-{
-	return prefilteredReadingPtsCount;
+unsigned PointMatcher<T>::ICPChainBase::getPrefilteredReadingPtsCount() const {
+  return prefilteredReadingPtsCount;
 }
 
 //! Return the remaining number of points in the reference after prefiltering but before the iterative process
 template<typename T>
-unsigned PointMatcher<T>::ICPChainBase::getPrefilteredReferencePtsCount() const
-{
-	return prefilteredReferencePtsCount;
+unsigned PointMatcher<T>::ICPChainBase::getPrefilteredReferencePtsCount() const {
+  return prefilteredReferencePtsCount;
 }
 
 //! Instantiate modules if their names are in the YAML file
 
-
 template struct PointMatcher<float>::ICPChainBase;
 template struct PointMatcher<double>::ICPChainBase;
 
-
 //! Perform ICP and return optimised transformation matrix
 template<typename T>
-typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::operator ()(
-	const DataPoints& readingIn,
-	const DataPoints& referenceIn)
-{
-	const int dim = readingIn.features.rows();
-	const TransformationParameters identity = TransformationParameters::Identity(dim, dim);
-	return this->compute(readingIn, referenceIn, identity, false);
+typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::operator()(
+  const DataPoints& readingIn,
+  const DataPoints& referenceIn) {
+  const int dim = readingIn.features.rows();
+  const TransformationParameters identity = TransformationParameters::Identity(dim, dim);
+  return this->compute(readingIn, referenceIn, identity, false);
 }
 
 //! Perform ICP from initial guess and return optimised transformation matrix
 template<typename T>
-typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::operator ()(
-	const DataPoints& readingIn,
-	const DataPoints& referenceIn,
-	const TransformationParameters& initialTransformationParameters,
-        bool computeTranslationOnly
-        )
-{
-	return this->compute(readingIn, referenceIn, initialTransformationParameters, computeTranslationOnly);
+typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::operator()(
+  const DataPoints& readingIn,
+  const DataPoints& referenceIn,
+  const TransformationParameters& initialTransformationParameters,
+  bool computeTranslationOnly) {
+  return this->compute(readingIn, referenceIn, initialTransformationParameters, computeTranslationOnly);
 }
 
 //! Perform ICP from initial guess and return optimised transformation matrix
 template<typename T>
 typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::compute(
-	const DataPoints& readingIn,
-	const DataPoints& referenceIn,
-	const TransformationParameters& T_refIn_dataIn, bool computeTranslationOnly)
-{
-	// Ensuring minimum definition of components
-	if (!this->matcher)
-		throw runtime_error("You must setup a matcher before running ICP");
-	if (!this->errorMinimizer)
-		throw runtime_error("You must setup an error minimizer before running ICP");
-	if (!this->inspector)
-		throw runtime_error("You must setup an inspector before running ICP");
-	
-	this->inspector->init();
-	
-	timer t; // Print how long take the algo
-	const int dim(referenceIn.features.rows());
-	
-	// Apply reference filters
-	// reference is express in frame <refIn>
-        //DataPoints reference(referenceIn);
-	//this->referenceDataPointsFilters.init();
-	//this->referenceDataPointsFilters.apply(reference);
+  const DataPoints& readingIn,
+  const DataPoints& referenceIn,
+  const TransformationParameters& T_refIn_dataIn, bool computeTranslationOnly) {
+  // Ensuring minimum definition of components
+  if (!this->matcher)
+    throw runtime_error("You must setup a matcher before running ICP");
+  if (!this->errorMinimizer)
+    throw runtime_error("You must setup an error minimizer before running ICP");
+  if (!this->inspector)
+    throw runtime_error("You must setup an inspector before running ICP");
 
-	// Create intermediate frame at the center of mass of reference pts cloud
-	//  this help to solve for rotations
-	//const int nbPtsReference = referenceIn.features.cols();
-	//const Vector meanReference = referenceIn.features.rowwise().sum() / nbPtsReference;
-	TransformationParameters T_refIn_refMean(Matrix::Identity(dim, dim));
-        //T_refIn_refMean.block(0,dim-1, dim-1, 1) = meanReference.head(dim-1);
+  this->inspector->init();
 
-	// Reajust reference position:
-	// from here reference is express in frame <refMean>
-	// Shortcut to do T_refIn_refMean.inverse() * reference
-        //reference.features.topRows(dim-1).colwise() -= meanReference.head(dim-1);
+  timer t; // Print how long take the algo
+  const int dim(referenceIn.features.rows());
 
-	// Init matcher with reference points center on its mean
-	this->matcher->init(referenceIn);
+  // Apply reference filters
+  // reference is express in frame <refIn>
+  //DataPoints reference(referenceIn);
+  //this->referenceDataPointsFilters.init();
+  //this->referenceDataPointsFilters.apply(reference);
 
-	// statistics on last step
-	this->inspector->addStat("ReferencePreprocessingDuration", t.elapsed());
-	this->inspector->addStat("ReferenceInPointCount", referenceIn.features.cols());
-	this->inspector->addStat("ReferencePointCount", referenceIn.features.cols());
-	LOG_INFO_STREAM("PointMatcher::icp - reference pre-processing took " << t.elapsed() << " [s]");
-	this->prefilteredReferencePtsCount = referenceIn.features.cols();
+  // Create intermediate frame at the center of mass of reference pts cloud
+  //  this help to solve for rotations
+  //const int nbPtsReference = referenceIn.features.cols();
+  //const Vector meanReference = referenceIn.features.rowwise().sum() / nbPtsReference;
+  TransformationParameters T_refIn_refMean(Matrix::Identity(dim, dim));
+  //T_refIn_refMean.block(0,dim-1, dim-1, 1) = meanReference.head(dim-1);
 
-	return computeWithTransformedReference(readingIn, referenceIn, T_refIn_refMean, T_refIn_dataIn, computeTranslationOnly);
+  // Reajust reference position:
+  // from here reference is express in frame <refMean>
+  // Shortcut to do T_refIn_refMean.inverse() * reference
+  //reference.features.topRows(dim-1).colwise() -= meanReference.head(dim-1);
 
+  // Init matcher with reference points center on its mean
+  this->matcher->init(referenceIn);
+
+  // statistics on last step
+  this->inspector->addStat("ReferencePreprocessingDuration", t.elapsed());
+  this->inspector->addStat("ReferenceInPointCount", referenceIn.features.cols());
+  this->inspector->addStat("ReferencePointCount", referenceIn.features.cols());
+  LOG_INFO_STREAM("PointMatcher::icp - reference pre-processing took " << t.elapsed() << " [s]");
+  this->prefilteredReferencePtsCount = referenceIn.features.cols();
+
+  return computeWithTransformedReference(readingIn, referenceIn, T_refIn_refMean, T_refIn_dataIn, computeTranslationOnly);
 }
 
 //! Perferm ICP using an already-transformed reference and with an already-initialized matcher
 template<typename T>
 typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICP::computeWithTransformedReference(
-	const DataPoints& readingIn,
-	const DataPoints& reference,
-	const TransformationParameters& T_refIn_refMean,
-	const TransformationParameters& T_refIn_dataIn,
-        bool computeTranslationOnly
-        )
-{
-	timer t; // Print how long take the algo
-	
-	// Apply readings filters
-	// reading is express in frame <dataIn>
-	DataPoints reading(readingIn);
-	//const int nbPtsReading = reading.features.cols();
-	this->readingDataPointsFilters.init();
-	this->readingDataPointsFilters.apply(reading);
-	readingFiltered = reading;
-	
-	// Reajust reading position: 
-	// from here reading is express in frame <refMean>
-	TransformationParameters 
-		T_refMean_dataIn = T_refIn_refMean.inverse() * T_refIn_dataIn;
-	this->transformations.apply(reading, T_refMean_dataIn);
-	
-	// Prepare reading filters used in the loop 
-	this->readingStepDataPointsFilters.init();
-	
-	// Since reading and reference are express in <refMean>
-	// the frame <refMean> is equivalent to the frame <iter(0)>
-	const int dim(reference.features.rows());
-	TransformationParameters T_iter = Matrix::Identity(dim, dim);
-	
-	bool iterate(true);
-	this->transformationCheckers.init(T_iter, iterate);
+  const DataPoints& readingIn,
+  const DataPoints& reference,
+  const TransformationParameters& T_refIn_refMean,
+  const TransformationParameters& T_refIn_dataIn,
+  bool computeTranslationOnly) {
+  timer t; // Print how long take the algo
 
-	size_t iterationCount(0);
-	
-	// statistics on last step
-	this->inspector->addStat("ReadingPreprocessingDuration", t.elapsed());
-	this->inspector->addStat("ReadingInPointCount", readingIn.features.cols());
-	this->inspector->addStat("ReadingPointCount", reading.features.cols());
-	LOG_INFO_STREAM("PointMatcher::icp - reading pre-processing took " << t.elapsed() << " [s]");
-	this->prefilteredReadingPtsCount = reading.features.cols();
-	t.restart();
-	
-	// iterations
-	while (iterate)
-	{
-		DataPoints stepReading(reading);
-		
-		//-----------------------------
-		// Apply step filter
-		this->readingStepDataPointsFilters.apply(stepReading);
-		
-		//-----------------------------
-		// Transform Readings
-		this->transformations.apply(stepReading, T_iter);
-		
-		//-----------------------------
-		// Match to closest point in Reference
-		const Matches matches(
-			this->matcher->findClosests(stepReading)
-		);
-		
-		//-----------------------------
-		// Detect outliers
-		const OutlierWeights outlierWeights(
-			this->outlierFilters.compute(stepReading, reference, matches)
-		);
-		
-		assert(outlierWeights.rows() == matches.ids.rows());
-		assert(outlierWeights.cols() == matches.ids.cols());
-		
-		//cout << "outlierWeights: " << outlierWeights << "\n";
-	
-		
-		//-----------------------------
-		// Dump
-		this->inspector->dumpIteration(
-			iterationCount, T_iter, reference, stepReading, matches, outlierWeights, this->transformationCheckers
-		);
-		
-		//-----------------------------
-		// Error minimization
-		// equivalent to: 
-		//   T_iter(i+1)_iter(0) = T_iter(i+1)_iter(i) * T_iter(i)_iter(0)
-		T_iter = this->errorMinimizer->compute(
-			stepReading, reference, outlierWeights, matches) * T_iter;
-		
-		// Old version
-		//T_iter = T_iter * this->errorMinimizer->compute(
-		//	stepReading, reference, outlierWeights, matches);
-		
-		// in test
-		
-		this->transformationCheckers.check(T_iter, iterate);
-	
-		++iterationCount;
-	}
+        // Apply readings filters
+        // reading is express in frame <dataIn>
+  DataPoints reading(readingIn);
+  //const int nbPtsReading = reading.features.cols();
+  this->readingDataPointsFilters.init();
+  this->readingDataPointsFilters.apply(reading);
+  readingFiltered = reading;
 
-        if (computeTranslationOnly){
+  // Reajust reading position:
+  // from here reading is express in frame <refMean>
+  TransformationParameters
+    T_refMean_dataIn = T_refIn_refMean.inverse() * T_refIn_dataIn;
+  this->transformations.apply(reading, T_refMean_dataIn);
 
-                // Find the best translation which approximates T_iter
+  // Prepare reading filters used in the loop
+  this->readingStepDataPointsFilters.init();
 
-		DataPoints stepReading(reading);
-		this->transformations.apply(stepReading, T_iter);
+  // Since reading and reference are express in <refMean>
+  // the frame <refMean> is equivalent to the frame <iter(0)>
+  const int dim(reference.features.rows());
+  TransformationParameters T_iter = Matrix::Identity(dim, dim);
 
-                Vector shift = (stepReading.features - reading.features).rowwise().sum()/reading.features.cols();
-                int dim = reading.features.rows();
-                T_iter = TransformationParameters::Identity(dim, dim);
-                // Set the translation only. The last row is the homogeneous
-                // coordinate, and its entry in the transform stays 1.
-                for (int k = 0; k < dim - 1; k++) T_iter(k, dim - 1) = shift(k);
+  bool iterate(true);
+  this->transformationCheckers.init(T_iter, iterate);
 
-                // With a point-to-plane minimizer this translation is final.
-                // The step below must not be used then. It moves the reading
-                // toward the nearest reference points, and between two clouds
-                // on regular grids the translation along the surface comes out
-                // as the offset between the two grids.
-                const bool usePlanes
-                  = (this->errorMinimizer->className.find("PointToPlane") != std::string::npos);
-                if (!usePlanes) {
+  size_t iterationCount(0);
 
-                        // Apply the translation
-                        stepReading = reading;
-			this->transformations.apply(stepReading, T_iter);
+  // statistics on last step
+  this->inspector->addStat("ReadingPreprocessingDuration", t.elapsed());
+  this->inspector->addStat("ReadingInPointCount", readingIn.features.cols());
+  this->inspector->addStat("ReadingPointCount", reading.features.cols());
+  LOG_INFO_STREAM("PointMatcher::icp - reading pre-processing took " << t.elapsed() << " [s]");
+  this->prefilteredReadingPtsCount = reading.features.cols();
+  t.restart();
 
-                        // Improve the translation by doing another
-                        // match against the reference.
+  // iterations
+  while (iterate) {
+    DataPoints stepReading(reading);
 
-			// Match to closest point in Reference
-			const Matches matches(
-				this->matcher->findClosests(stepReading)
-			);
+    //-----------------------------
+    // Apply step filter
+    this->readingStepDataPointsFilters.apply(stepReading);
 
-			//-----------------------------
-			// Detect outliers
-			const OutlierWeights outlierWeights(
-				this->outlierFilters.compute(stepReading, reference, matches)
-			);
+    //-----------------------------
+    // Transform Readings
+    this->transformations.apply(stepReading, T_iter);
 
-			assert(outlierWeights.rows() == matches.ids.rows());
-			assert(outlierWeights.cols() == matches.ids.cols());
+    //-----------------------------
+    // Match to closest point in Reference
+    const Matches matches(
+      this->matcher->findClosests(stepReading));
 
-                        typename ErrorMinimizer::ErrorElements& mPts
-                          = this->errorMinimizer->getMatchedPoints
-                          (stepReading, reference, matches, outlierWeights);
-                        shift = (mPts.reference.features - mPts.reading.features).rowwise().sum()/mPts.reading.features.cols();
+    //-----------------------------
+    // Detect outliers
+    const OutlierWeights outlierWeights(
+      this->outlierFilters.compute(stepReading, reference, matches));
 
-                        for (int k = 0; k < dim - 1; k++) T_iter(k, dim - 1) += shift(k);
-                }
-        }
+    assert(outlierWeights.rows() == matches.ids.rows());
+    assert(outlierWeights.cols() == matches.ids.cols());
 
-	this->inspector->addStat("IterationsCount", iterationCount);
-	this->inspector->addStat("PointCountTouched", this->matcher->getVisitCount());
-	this->matcher->resetVisitCount();
-	this->inspector->addStat("OverlapRatio", this->errorMinimizer->getWeightedPointUsedRatio());
-	this->inspector->addStat("ConvergenceDuration", t.elapsed());
-	this->inspector->finish(iterationCount);
-	
-	LOG_INFO_STREAM("PointMatcher::icp - " << iterationCount << " iterations took " << t.elapsed() << " [s]");
-	
-	// Move transformation back to original coordinate (without center of mass)
-	// T_iter is equivalent to: T_iter(i+1)_iter(0)
-	// the frame <iter(0)> equals <refMean>
-	// so we have: 
-	//   T_iter(i+1)_dataIn = T_iter(i+1)_iter(0) * T_refMean_dataIn
-	//   T_iter(i+1)_dataIn = T_iter(i+1)_iter(0) * T_iter(0)_dataIn
-	// T_refIn_refMean remove the temperary frame added during initialization
-	return (T_refIn_refMean * T_iter * T_refMean_dataIn);
+    //cout << "outlierWeights: " << outlierWeights << "\n";
+
+    //-----------------------------
+    // Dump
+    this->inspector->dumpIteration(
+      iterationCount, T_iter, reference, stepReading, matches, outlierWeights, this->transformationCheckers);
+
+    //-----------------------------
+    // Error minimization
+    // equivalent to:
+    //   T_iter(i+1)_iter(0) = T_iter(i+1)_iter(i) * T_iter(i)_iter(0)
+    T_iter = this->errorMinimizer->compute(
+               stepReading, reference, outlierWeights, matches) *
+             T_iter;
+
+    // Old version
+    //T_iter = T_iter * this->errorMinimizer->compute(
+    // stepReading, reference, outlierWeights, matches);
+
+    // in test
+
+    this->transformationCheckers.check(T_iter, iterate);
+
+    ++iterationCount;
+  }
+
+  if (computeTranslationOnly) {
+
+    // Find the best translation which approximates T_iter
+
+    DataPoints stepReading(reading);
+    this->transformations.apply(stepReading, T_iter);
+
+    Vector shift = (stepReading.features - reading.features).rowwise().sum() / reading.features.cols();
+    int dim = reading.features.rows();
+    T_iter = TransformationParameters::Identity(dim, dim);
+    // Set the translation only. The last row is the homogeneous
+    // coordinate, and its entry in the transform stays 1.
+    for (int k = 0; k < dim - 1; k++)
+      T_iter(k, dim - 1) = shift(k);
+
+    // With a point-to-plane minimizer this translation is final.
+    // The step below must not be used then. It moves the reading
+    // toward the nearest reference points, and between two clouds
+    // on regular grids the translation along the surface comes out
+    // as the offset between the two grids.
+    const bool usePlanes = (this->errorMinimizer->className.find("PointToPlane") != std::string::npos);
+    if (!usePlanes) {
+
+      // Apply the translation
+      stepReading = reading;
+      this->transformations.apply(stepReading, T_iter);
+
+      // Improve the translation by doing another
+      // match against the reference.
+
+      // Match to closest point in Reference
+      const Matches matches(
+        this->matcher->findClosests(stepReading));
+
+      //-----------------------------
+      // Detect outliers
+      const OutlierWeights outlierWeights(
+        this->outlierFilters.compute(stepReading, reference, matches));
+
+      assert(outlierWeights.rows() == matches.ids.rows());
+      assert(outlierWeights.cols() == matches.ids.cols());
+
+      typename ErrorMinimizer::ErrorElements& mPts = this->errorMinimizer->getMatchedPoints(stepReading, reference, matches, outlierWeights);
+      shift = (mPts.reference.features - mPts.reading.features).rowwise().sum() / mPts.reading.features.cols();
+
+      for (int k = 0; k < dim - 1; k++)
+        T_iter(k, dim - 1) += shift(k);
+    }
+  }
+
+  this->inspector->addStat("IterationsCount", iterationCount);
+  this->inspector->addStat("PointCountTouched", this->matcher->getVisitCount());
+  this->matcher->resetVisitCount();
+  this->inspector->addStat("OverlapRatio", this->errorMinimizer->getWeightedPointUsedRatio());
+  this->inspector->addStat("ConvergenceDuration", t.elapsed());
+  this->inspector->finish(iterationCount);
+
+  LOG_INFO_STREAM("PointMatcher::icp - " << iterationCount << " iterations took " << t.elapsed() << " [s]");
+
+  // Move transformation back to original coordinate (without center of mass)
+  // T_iter is equivalent to: T_iter(i+1)_iter(0)
+  // the frame <iter(0)> equals <refMean>
+  // so we have:
+  //   T_iter(i+1)_dataIn = T_iter(i+1)_iter(0) * T_refMean_dataIn
+  //   T_iter(i+1)_dataIn = T_iter(i+1)_iter(0) * T_iter(0)_dataIn
+  // T_refIn_refMean remove the temperary frame added during initialization
+  return (T_refIn_refMean * T_iter * T_refMean_dataIn);
 }
 
 template struct PointMatcher<float>::ICP;
 template struct PointMatcher<double>::ICP;
 
-
 //! Return whether the object currently holds a valid map
 template<typename T>
-bool PointMatcher<T>::ICPSequence::hasMap() const
-{
-	return (mapPointCloud.features.cols() != 0);
+bool PointMatcher<T>::ICPSequence::hasMap() const {
+  return (mapPointCloud.features.cols() != 0);
 }
 
 //! Set the map using inputCloud
 template<typename T>
-bool PointMatcher<T>::ICPSequence::setMap(const DataPoints& inputCloud)
-{
-	// Ensuring minimum definition of components
-	if (!this->matcher)
-		throw runtime_error("You must setup a matcher before running ICP");
-	if (!this->inspector)
-		throw runtime_error("You must setup an inspector before running ICP");
-	
-	timer t; // Print how long take the algo
-	const int dim(inputCloud.features.rows());
-	const int ptCount(inputCloud.features.cols());
-	
-	// update keyframe
-	if (ptCount == 0)
-	{
-		LOG_WARNING_STREAM("Ignoring attempt to create a map from an empty cloud");
-		return false;
-	}
-	
-	this->inspector->addStat("MapPointCount", inputCloud.features.cols());
-	
-	// Set map
-	mapPointCloud = inputCloud;
+bool PointMatcher<T>::ICPSequence::setMap(const DataPoints& inputCloud) {
+  // Ensuring minimum definition of components
+  if (!this->matcher)
+    throw runtime_error("You must setup a matcher before running ICP");
+  if (!this->inspector)
+    throw runtime_error("You must setup an inspector before running ICP");
 
-	// Create intermediate frame at the center of mass of reference pts cloud
-	//  this help to solve for rotations
-	const Vector meanMap = mapPointCloud.features.rowwise().sum() / ptCount;
-	T_refIn_refMean = Matrix::Identity(dim, dim);
-	T_refIn_refMean.block(0,dim-1, dim-1, 1) = meanMap.head(dim-1);
-	
-	// Reajust reference position (only translations): 
-	// from here reference is express in frame <refMean>
-	// Shortcut to do T_refIn_refMean.inverse() * reference
-	mapPointCloud.features.topRows(dim-1).colwise() -= meanMap.head(dim-1);
-	
-	this->matcher->init(mapPointCloud);
-	
-	this->inspector->addStat("SetMapDuration", t.elapsed());
-	
-	return true;
+  timer t; // Print how long take the algo
+  const int dim(inputCloud.features.rows());
+  const int ptCount(inputCloud.features.cols());
+
+  // update keyframe
+  if (ptCount == 0) {
+    LOG_WARNING_STREAM("Ignoring attempt to create a map from an empty cloud");
+    return false;
+  }
+
+  this->inspector->addStat("MapPointCount", inputCloud.features.cols());
+
+  // Set map
+  mapPointCloud = inputCloud;
+
+  // Create intermediate frame at the center of mass of reference pts cloud
+  //  this help to solve for rotations
+  const Vector meanMap = mapPointCloud.features.rowwise().sum() / ptCount;
+  T_refIn_refMean = Matrix::Identity(dim, dim);
+  T_refIn_refMean.block(0, dim - 1, dim - 1, 1) = meanMap.head(dim - 1);
+
+  // Reajust reference position (only translations):
+  // from here reference is express in frame <refMean>
+  // Shortcut to do T_refIn_refMean.inverse() * reference
+  mapPointCloud.features.topRows(dim - 1).colwise() -= meanMap.head(dim - 1);
+
+  this->matcher->init(mapPointCloud);
+
+  this->inspector->addStat("SetMapDuration", t.elapsed());
+
+  return true;
 }
 
 //! Clear the map (reset to same state as after the object is created)
 template<typename T>
-void PointMatcher<T>::ICPSequence::clearMap()
-{
-	const int dim(mapPointCloud.features.rows());
-	T_refIn_refMean = Matrix::Identity(dim, dim);
-	mapPointCloud = DataPoints();
+void PointMatcher<T>::ICPSequence::clearMap() {
+  const int dim(mapPointCloud.features.rows());
+  T_refIn_refMean = Matrix::Identity(dim, dim);
+  mapPointCloud = DataPoints();
 }
 
 //! Return the map, in global coordinates (slow)
 template<typename T>
-const typename PointMatcher<T>::DataPoints PointMatcher<T>::ICPSequence::getMap() const
-{
-	DataPoints globalMap(mapPointCloud);
-	if(this->hasMap())
-	{
-		const int dim(mapPointCloud.features.rows());
-		const Vector meanMapNonHomo(T_refIn_refMean.block(0,dim-1, dim-1, 1));
-		globalMap.features.topRows(dim-1).colwise() += meanMapNonHomo;
-	}
+const typename PointMatcher<T>::DataPoints PointMatcher<T>::ICPSequence::getMap() const {
+  DataPoints globalMap(mapPointCloud);
+  if (this->hasMap()) {
+    const int dim(mapPointCloud.features.rows());
+    const Vector meanMapNonHomo(T_refIn_refMean.block(0, dim - 1, dim - 1, 1));
+    globalMap.features.topRows(dim - 1).colwise() += meanMapNonHomo;
+  }
 
-	return globalMap;
+  return globalMap;
 }
 
 //! Return the map, in internal coordinates (fast)
 template<typename T>
-const typename PointMatcher<T>::DataPoints& PointMatcher<T>::ICPSequence::getInternalMap() const
-{
-	return mapPointCloud;
+const typename PointMatcher<T>::DataPoints& PointMatcher<T>::ICPSequence::getInternalMap() const {
+  return mapPointCloud;
 }
 
 //! Apply ICP to cloud cloudIn, with identity as initial guess
 template<typename T>
-typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICPSequence::operator ()(
-	const DataPoints& cloudIn)
-{
-	const int dim = cloudIn.features.rows();
-	const TransformationParameters identity = TransformationParameters::Identity(dim, dim);
-	return this->compute(cloudIn, identity);
+typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICPSequence::operator()(
+  const DataPoints& cloudIn) {
+  const int dim = cloudIn.features.rows();
+  const TransformationParameters identity = TransformationParameters::Identity(dim, dim);
+  return this->compute(cloudIn, identity);
 }
 
 //! Apply ICP to cloud cloudIn, with initial guess
 template<typename T>
-typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICPSequence::operator ()(
-	const DataPoints& cloudIn, const TransformationParameters& T_dataInOld_dataInNew)
-{
-	return this->compute(cloudIn, T_dataInOld_dataInNew);
+typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICPSequence::operator()(
+  const DataPoints& cloudIn, const TransformationParameters& T_dataInOld_dataInNew) {
+  return this->compute(cloudIn, T_dataInOld_dataInNew);
 }
 
 //! Apply ICP to cloud cloudIn, with initial guess
 template<typename T>
 typename PointMatcher<T>::TransformationParameters PointMatcher<T>::ICPSequence::compute(
-	const DataPoints& cloudIn, const TransformationParameters& T_refIn_dataIn)
-{
-	// initial keyframe
-	if (!hasMap())
-	{
-		const int dim(cloudIn.features.rows());
-		LOG_WARNING_STREAM("Ignoring attempt to perform ICP with an empty map");
-		return Matrix::Identity(dim, dim);
-	}
-	
-	this->inspector->init();
-	
-	// Apply reference filters
-	// reference is express in frame <refIn>
-	DataPoints reference(mapPointCloud);
-	this->referenceDataPointsFilters.init();
-	this->referenceDataPointsFilters.apply(reference);
-	
-	this->matcher->init(reference);
+  const DataPoints& cloudIn, const TransformationParameters& T_refIn_dataIn) {
+  // initial keyframe
+  if (!hasMap()) {
+    const int dim(cloudIn.features.rows());
+    LOG_WARNING_STREAM("Ignoring attempt to perform ICP with an empty map");
+    return Matrix::Identity(dim, dim);
+  }
 
-	return this->computeWithTransformedReference(cloudIn, reference, T_refIn_refMean, T_refIn_dataIn, false);
+  this->inspector->init();
+
+  // Apply reference filters
+  // reference is express in frame <refIn>
+  DataPoints reference(mapPointCloud);
+  this->referenceDataPointsFilters.init();
+  this->referenceDataPointsFilters.apply(reference);
+
+  this->matcher->init(reference);
+
+  return this->computeWithTransformedReference(cloudIn, reference, T_refIn_refMean, T_refIn_dataIn, false);
 }
 
 template struct PointMatcher<float>::ICPSequence;

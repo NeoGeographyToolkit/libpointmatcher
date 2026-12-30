@@ -39,63 +39,51 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // NullMatcher
 template<typename T>
 void MatchersImpl<T>::NullMatcher::init(
-	const DataPoints& filteredReference)
-{
-	
+  const DataPoints& filteredReference) {
 }
 
 template<typename T>
 typename PointMatcher<T>::Matches MatchersImpl<T>::NullMatcher::findClosests(
-	const DataPoints& filteredReading)
-{
-	return Matches();
+  const DataPoints& filteredReading) {
+  return Matches();
 }
 
 template struct MatchersImpl<float>::NullMatcher;
 template struct MatchersImpl<double>::NullMatcher;
 
-
-
 // KDTreeMatcher
 template<typename T>
-MatchersImpl<T>::KDTreeMatcher::KDTreeMatcher(const Parameters& params):
-	Matcher("KDTreeMatcher", KDTreeMatcher::availableParameters(), params),
-	knn(Parametrizable::get<int>("knn")),
-	epsilon(Parametrizable::get<T>("epsilon")),
-	searchType(NNSearchType(Parametrizable::get<int>("searchType"))),
-	maxDist(Parametrizable::get<T>("maxDist"))
-{
-	LOG_INFO_STREAM("* KDTreeMatcher: initialized with knn=" << knn << ", epsilon=" << epsilon << ", searchType=" << searchType << " and maxDist=" << maxDist);
+MatchersImpl<T>::KDTreeMatcher::KDTreeMatcher(const Parameters& params): Matcher("KDTreeMatcher", KDTreeMatcher::availableParameters(), params),
+                                                                         knn(Parametrizable::get<int>("knn")),
+                                                                         epsilon(Parametrizable::get<T>("epsilon")),
+                                                                         searchType(NNSearchType(Parametrizable::get<int>("searchType"))),
+                                                                         maxDist(Parametrizable::get<T>("maxDist")) {
+  LOG_INFO_STREAM("* KDTreeMatcher: initialized with knn=" << knn << ", epsilon=" << epsilon << ", searchType=" << searchType << " and maxDist=" << maxDist);
 }
 
 template<typename T>
-MatchersImpl<T>::KDTreeMatcher::~KDTreeMatcher()
-{
-
+MatchersImpl<T>::KDTreeMatcher::~KDTreeMatcher() {
 }
 
 template<typename T>
 void MatchersImpl<T>::KDTreeMatcher::init(
-	const DataPoints& filteredReference)
-{
-	// build and populate NNS
-	featureNNS.reset( NNS::create(filteredReference.features, filteredReference.features.rows() - 1, searchType, NNS::TOUCH_STATISTICS));
+  const DataPoints& filteredReference) {
+  // build and populate NNS
+  featureNNS.reset(NNS::create(filteredReference.features, filteredReference.features.rows() - 1, searchType, NNS::TOUCH_STATISTICS));
 }
 
 template<typename T>
 typename PointMatcher<T>::Matches MatchersImpl<T>::KDTreeMatcher::findClosests(
-	const DataPoints& filteredReading)
-{
-	
-	const int pointsCount(filteredReading.features.cols());
-	Matches matches(
-		typename Matches::Dists(knn, pointsCount),
-		typename Matches::Ids(knn, pointsCount)
-	);
-	
-	this->visitCounter += featureNNS->knn(filteredReading.features, matches.ids, matches.dists, knn, epsilon, NNS::ALLOW_SELF_MATCH, maxDist);
+  const DataPoints& filteredReading) {
 
-	return matches;
+  const int pointsCount(filteredReading.features.cols());
+  Matches matches(
+    typename Matches::Dists(knn, pointsCount),
+    typename Matches::Ids(knn, pointsCount));
+
+  this->visitCounter += featureNNS->knn(filteredReading.features, matches.ids, matches.dists, knn, epsilon, NNS::ALLOW_SELF_MATCH, maxDist);
+
+  return matches;
 }
 
 template struct MatchersImpl<float>::KDTreeMatcher;
@@ -103,46 +91,39 @@ template struct MatchersImpl<double>::KDTreeMatcher;
 
 // KDTreeVarDistMatcher
 template<typename T>
-MatchersImpl<T>::KDTreeVarDistMatcher::KDTreeVarDistMatcher(const Parameters& params):
-	Matcher("KDTreeVarDistMatcher", KDTreeVarDistMatcher::availableParameters(), params),
-	knn(Parametrizable::get<int>("knn")),
-	epsilon(Parametrizable::get<T>("epsilon")),
-	searchType(NNSearchType(Parametrizable::get<int>("searchType"))),
-	maxDistField(Parametrizable::getParamValueString("maxDistField"))
-{
-	LOG_INFO_STREAM("* KDTreeVarDsitMatcher: initialized with knn=" << knn << ", epsilon=" << epsilon << ", searchType=" << searchType << " and maxDistField=" << maxDistField);
+MatchersImpl<T>::KDTreeVarDistMatcher::KDTreeVarDistMatcher(const Parameters& params): Matcher("KDTreeVarDistMatcher", KDTreeVarDistMatcher::availableParameters(), params),
+                                                                                       knn(Parametrizable::get<int>("knn")),
+                                                                                       epsilon(Parametrizable::get<T>("epsilon")),
+                                                                                       searchType(NNSearchType(Parametrizable::get<int>("searchType"))),
+                                                                                       maxDistField(Parametrizable::getParamValueString("maxDistField")) {
+  LOG_INFO_STREAM("* KDTreeVarDsitMatcher: initialized with knn=" << knn << ", epsilon=" << epsilon << ", searchType=" << searchType << " and maxDistField=" << maxDistField);
 }
 
 template<typename T>
-MatchersImpl<T>::KDTreeVarDistMatcher::~KDTreeVarDistMatcher()
-{
-
+MatchersImpl<T>::KDTreeVarDistMatcher::~KDTreeVarDistMatcher() {
 }
 
 template<typename T>
 void MatchersImpl<T>::KDTreeVarDistMatcher::init(
-	const DataPoints& filteredReference)
-{
-	// build and populate NNS
-	featureNNS.reset( NNS::create(filteredReference.features, filteredReference.features.rows() - 1, searchType, NNS::TOUCH_STATISTICS));
+  const DataPoints& filteredReference) {
+  // build and populate NNS
+  featureNNS.reset(NNS::create(filteredReference.features, filteredReference.features.rows() - 1, searchType, NNS::TOUCH_STATISTICS));
 }
 
 template<typename T>
 typename PointMatcher<T>::Matches MatchersImpl<T>::KDTreeVarDistMatcher::findClosests(
-	const DataPoints& filteredReading)
-{
-	
-	const int pointsCount(filteredReading.features.cols());
-	Matches matches(
-		typename Matches::Dists(knn, pointsCount),
-		typename Matches::Ids(knn, pointsCount)
-	);
-	
-	const auto maxDists = filteredReading.getDescriptorViewByName(maxDistField);
-	
-	this->visitCounter += featureNNS->knn(filteredReading.features, matches.ids, matches.dists, maxDists.transpose(), knn, epsilon, NNS::ALLOW_SELF_MATCH);
+  const DataPoints& filteredReading) {
 
-	return matches;
+  const int pointsCount(filteredReading.features.cols());
+  Matches matches(
+    typename Matches::Dists(knn, pointsCount),
+    typename Matches::Ids(knn, pointsCount));
+
+  const auto maxDists = filteredReading.getDescriptorViewByName(maxDistField);
+
+  this->visitCounter += featureNNS->knn(filteredReading.features, matches.ids, matches.dists, maxDists.transpose(), knn, epsilon, NNS::ALLOW_SELF_MATCH);
+
+  return matches;
 }
 
 template struct MatchersImpl<float>::KDTreeVarDistMatcher;

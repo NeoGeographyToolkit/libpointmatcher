@@ -39,53 +39,46 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PointMatcher.h"
 
 template<typename T>
-struct TransformationsImpl
-{
-	typedef PointMatcherSupport::Parametrizable Parametrizable;
-	typedef PointMatcherSupport::Parametrizable P;
-	typedef Parametrizable::Parameters Parameters;
-	typedef Parametrizable::ParameterDoc ParameterDoc;
-	typedef Parametrizable::ParametersDoc ParametersDoc;
-	
-	typedef typename PointMatcher<T>::DataPoints DataPoints;
-	typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
-	typedef typename PointMatcher<T>::Transformation Transformation;
-	
-	struct RigidTransformation: public Transformation
-	{
-		inline static const std::string description()
-		{
-			return "Rigid transformation.";
-		}
-		
-		virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
-		virtual bool checkParameters(const TransformationParameters& parameters) const;
-		virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
-	};
+struct TransformationsImpl {
+  typedef PointMatcherSupport::Parametrizable Parametrizable;
+  typedef PointMatcherSupport::Parametrizable P;
+  typedef Parametrizable::Parameters Parameters;
+  typedef Parametrizable::ParameterDoc ParameterDoc;
+  typedef Parametrizable::ParametersDoc ParametersDoc;
 
-	struct SimilarityTransformation: public Transformation
-	{
-		inline static const std::string description()
-		{
-			return "Similarity transformation (rotation + translation + scale).";
-		}
-		
-		virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
-		virtual bool checkParameters(const TransformationParameters& parameters) const;
-		virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
-	};
+  typedef typename PointMatcher<T>::DataPoints DataPoints;
+  typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
+  typedef typename PointMatcher<T>::Transformation Transformation;
 
-	struct PureTranslation : public Transformation
-	{
-		inline static const std::string description()
-		{
-			return "Pure translation transformation\nA rigid transformation with no rotation.";
-		}
+  struct RigidTransformation: public Transformation {
+    inline static const std::string description() {
+      return "Rigid transformation.";
+    }
 
-		virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
-		virtual bool checkParameters(const TransformationParameters& parameters) const;
-		virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
-	};
+    virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
+    virtual bool checkParameters(const TransformationParameters& parameters) const;
+    virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
+  };
+
+  struct SimilarityTransformation: public Transformation {
+    inline static const std::string description() {
+      return "Similarity transformation (rotation + translation + scale).";
+    }
+
+    virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
+    virtual bool checkParameters(const TransformationParameters& parameters) const;
+    virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
+  };
+
+  struct PureTranslation: public Transformation {
+    inline static const std::string description() {
+      return "Pure translation transformation\nA rigid transformation with no rotation.";
+    }
+
+    virtual DataPoints compute(const DataPoints& input, const TransformationParameters& parameters) const;
+    virtual bool checkParameters(const TransformationParameters& parameters) const;
+    virtual TransformationParameters correctParameters(const TransformationParameters& parameters) const;
+  };
 
 }; // TransformationsImpl
 

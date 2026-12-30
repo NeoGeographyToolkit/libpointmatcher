@@ -39,51 +39,45 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PointMatcher.h"
 #include <fstream>
 
-namespace PointMatcherSupport
-{
-	struct NullLogger: public Logger
-	{
-		inline static const std::string description()
-		{
-			return "Does not log anything.";
-		}
-	};
-	
-	struct FileLogger: public Logger
-	{
-		inline static const std::string description()
-		{
-			return "Log using std::stream.";
-		}
-		inline static const ParametersDoc availableParameters()
-		{
-			// FIXME: this cause portability problem because of default path set to /dev/stdout which doesn't exist on Windows
-			return {
-				{ "infoFileName", "name of the file to output infos to", "/dev/stdout" },
-				{ "warningFileName", "name of the file to output warnings to", "/dev/stderr" },
-				{ "displayLocation", "display the location of message in source code", "0" },
-			};
-		};
-		
-		const std::string infoFileName;
-		const std::string warningFileName;
-		const bool displayLocation;
-		
-		FileLogger(const Parameters& params = Parameters());
-		
-		virtual bool hasInfoChannel() const;
-		virtual void beginInfoEntry(const char *file, unsigned line, const char *func);
-		virtual std::ostream* infoStream();
-		virtual void finishInfoEntry(const char *file, unsigned line, const char *func);
-		virtual bool hasWarningChannel() const;
-		virtual void beginWarningEntry(const char *file, unsigned line, const char *func);
-		virtual std::ostream* warningStream();
-		virtual void finishWarningEntry(const char *file, unsigned line, const char *func);
-		
-	protected:
-		std::ofstream _infoStream;
-		std::ofstream _warningStream;
-	};
+namespace PointMatcherSupport {
+struct NullLogger: public Logger {
+  inline static const std::string description() {
+    return "Does not log anything.";
+  }
+};
+
+struct FileLogger: public Logger {
+  inline static const std::string description() {
+    return "Log using std::stream.";
+  }
+  inline static const ParametersDoc availableParameters() {
+    // FIXME: this cause portability problem because of default path set to /dev/stdout which doesn't exist on Windows
+    return {
+      {"infoFileName", "name of the file to output infos to", "/dev/stdout"},
+      {"warningFileName", "name of the file to output warnings to", "/dev/stderr"},
+      {"displayLocation", "display the location of message in source code", "0"},
+    };
+  };
+
+  const std::string infoFileName;
+  const std::string warningFileName;
+  const bool displayLocation;
+
+  FileLogger(const Parameters& params = Parameters());
+
+  virtual bool hasInfoChannel() const;
+  virtual void beginInfoEntry(const char* file, unsigned line, const char* func);
+  virtual std::ostream* infoStream();
+  virtual void finishInfoEntry(const char* file, unsigned line, const char* func);
+  virtual bool hasWarningChannel() const;
+  virtual void beginWarningEntry(const char* file, unsigned line, const char* func);
+  virtual std::ostream* warningStream();
+  virtual void finishWarningEntry(const char* file, unsigned line, const char* func);
+
+protected:
+  std::ofstream _infoStream;
+  std::ofstream _warningStream;
+};
 } //PointMatcherSupport
 
 #endif // __POINTMATCHER_LOGGER_H

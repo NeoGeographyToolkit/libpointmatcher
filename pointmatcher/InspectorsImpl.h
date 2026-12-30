@@ -40,69 +40,63 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Histogram.h"
 
 template<typename T>
-struct InspectorsImpl
-{
-	typedef PointMatcherSupport::Parametrizable Parametrizable;
-	typedef PointMatcherSupport::Parametrizable P;
-	typedef Parametrizable::Parameters Parameters;
-	typedef Parametrizable::ParameterDoc ParameterDoc;
-	typedef Parametrizable::ParametersDoc ParametersDoc;
+struct InspectorsImpl {
+  typedef PointMatcherSupport::Parametrizable Parametrizable;
+  typedef PointMatcherSupport::Parametrizable P;
+  typedef Parametrizable::Parameters Parameters;
+  typedef Parametrizable::ParameterDoc ParameterDoc;
+  typedef Parametrizable::ParametersDoc ParametersDoc;
 
-	typedef typename PointMatcher<T>::Inspector Inspector;
-	typedef typename PointMatcher<T>::DataPoints DataPoints;
-	typedef typename PointMatcher<T>::Matches Matches;
-	typedef typename PointMatcher<T>::OutlierWeights OutlierWeights;
-	typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
-	typedef typename PointMatcher<T>::TransformationCheckers TransformationCheckers;
-	typedef typename PointMatcher<T>::Matrix Matrix;
+  typedef typename PointMatcher<T>::Inspector Inspector;
+  typedef typename PointMatcher<T>::DataPoints DataPoints;
+  typedef typename PointMatcher<T>::Matches Matches;
+  typedef typename PointMatcher<T>::OutlierWeights OutlierWeights;
+  typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
+  typedef typename PointMatcher<T>::TransformationCheckers TransformationCheckers;
+  typedef typename PointMatcher<T>::Matrix Matrix;
 
-	// Clearer name when no inspector is required
-	struct NullInspector: public Inspector
-	{
-		inline static const std::string description()
-		{
-			return "Does nothing.";
-		}
-	};
+  // Clearer name when no inspector is required
+  struct NullInspector: public Inspector {
+    inline static const std::string description() {
+      return "Does nothing.";
+    }
+  };
 
-	struct PerformanceInspector: public Inspector
-	{
-		inline static const std::string description()
-		{
-			return "Keep statistics on performance and dump iteration info.";
-		}
-		inline static const ParametersDoc availableParameters()
-		{
-			return {
-				{ "baseFileName", "base file name for the statistics files (if empty, disabled)", "" },
-				{ "dumpPerfOnExit", "dump performance statistics to stderr on exit", "0" },
-				{ "dumpStats", "dump the statistics on first and last step", "0" },
-				{ "dumpIterationInfo", "dump iteration info to CSV", "0" },
-			};
-		}
+  struct PerformanceInspector: public Inspector {
+    inline static const std::string description() {
+      return "Keep statistics on performance and dump iteration info.";
+    }
+    inline static const ParametersDoc availableParameters() {
+      return {
+        {"baseFileName", "base file name for the statistics files (if empty, disabled)", ""},
+        {"dumpPerfOnExit", "dump performance statistics to stderr on exit", "0"},
+        {"dumpStats", "dump the statistics on first and last step", "0"},
+        {"dumpIterationInfo", "dump iteration info to CSV", "0"},
+      };
+    }
 
-		const std::string baseFileName;
-		const bool bDumpPerfOnExit;
-		const bool bDumpStats;
-		const bool bDumpIterationInfo;
+    const std::string baseFileName;
+    const bool bDumpPerfOnExit;
+    const bool bDumpStats;
+    const bool bDumpIterationInfo;
 
-	protected:
-		typedef PointMatcherSupport::Histogram<double> Histogram;
-		typedef std::map<std::string, Histogram> HistogramMap;
-		HistogramMap stats;
-		std::ostream* streamIter;
+  protected:
+    typedef PointMatcherSupport::Histogram<double> Histogram;
+    typedef std::map<std::string, Histogram> HistogramMap;
+    HistogramMap stats;
+    std::ostream* streamIter;
 
-	public:
-		PerformanceInspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params);
-		PerformanceInspector(const Parameters& params);
+  public:
+    PerformanceInspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params);
+    PerformanceInspector(const Parameters& params);
 
-		virtual void init();
-		virtual void addStat(const std::string& name, double data);
-		virtual void dumpStats(std::ostream& stream);
-		virtual void dumpStatsHeader(std::ostream& stream);
-		virtual void dumpIteration(const size_t iterationNumber, const TransformationParameters& parameters, const DataPoints& filteredReference, const DataPoints& reading, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationCheckers& transformationCheckers);
-		virtual void finish(const size_t iterationCount);
-	};
+    virtual void init();
+    virtual void addStat(const std::string& name, double data);
+    virtual void dumpStats(std::ostream& stream);
+    virtual void dumpStatsHeader(std::ostream& stream);
+    virtual void dumpIteration(const size_t iterationNumber, const TransformationParameters& parameters, const DataPoints& filteredReference, const DataPoints& reading, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationCheckers& transformationCheckers);
+    virtual void finish(const size_t iterationCount);
+  };
 }; // InspectorsImpl
 
 #endif // __POINTMATCHER_INSPECTORS_H

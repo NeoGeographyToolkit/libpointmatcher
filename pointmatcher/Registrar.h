@@ -40,161 +40,138 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PointMatcher.h"
 #include <boost/format.hpp>
 
-namespace PointMatcherSupport
-{
-	//! An exception thrown when one tries to instanciate an element that does not exist in the registrar
-	struct InvalidElement: std::runtime_error
-	{
-		InvalidElement(const std::string& reason);
-	};
-	
-	//! A factor for subclasses of Interface
-	template<typename Interface>
-	struct Registrar
-	{
-	public:
-		typedef Interface TargetType; //!< alias to recover the template parameter
-		
-		//! The interface for class descriptors
-		struct ClassDescriptor
-		{
-			//! Virtual destructor, do nothing
-			virtual ~ClassDescriptor() {}
-			//! Create an instance of Interface using params
-			virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const = 0;
-			//! Return the description of this class
-			virtual const std::string description() const = 0;
-			//! Return the available parameters for this class
-			virtual const Parametrizable::ParametersDoc availableParameters() const = 0;
-		};
-		
-		//! A descriptor for a class C that provides parameters
-		template<typename C>
-		struct GenericClassDescriptor: public ClassDescriptor
-		{
-			virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const
-			{
-				C* instance(new C(params));
-				
-				// check that there was no unsed parameter
-				for (auto it = params.begin(); it != params.end() ;++it)
-				{
-					if (instance->parametersUsed.find(it->first) == instance->parametersUsed.end())
-						throw Parametrizable::InvalidParameter(
-							(boost::format("Parameter %1% for module %2% was set but is not used") % it->first % className).str()
-						);
-				}
-				
-				return instance;
-			}
-			virtual const std::string description() const
-			{
-				return C::description();
-			}
-			virtual const Parametrizable::ParametersDoc availableParameters() const
-			{
-				return C::availableParameters();
-			}
-		};
-		
-		//! A descriptor for a class C that does not provide any parameter
-		template<typename C>
-		struct GenericClassDescriptorNoParam: public ClassDescriptor
-		{
-			virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const
-			{
-				for (auto it = params.begin(); it != params.end() ;++it)
-					throw Parametrizable::InvalidParameter(
-							(boost::format("Parameter %1% was set but module %2% dos not use any parameter") % it->first % className).str()
-						);
-				return new C();
-			}
-			virtual const std::string description() const
-			{
-				return C::description();
-			}
-			virtual const Parametrizable::ParametersDoc availableParameters() const
-			{
-				return Parametrizable::ParametersDoc();
-			}
-		};
-		
-	protected:
-		typedef std::map<std::string, ClassDescriptor*> DescriptorMap; //!< descriptors for sub-classes of Interface, indexed by their names
-		DescriptorMap classes; //!< known classes that can be constructed
-		
-	public:
-		//! Destructor, remove all classes descriptors 
-		~Registrar()
-		{
-			for (auto it = classes.begin(); it != classes.end(); ++it)
-				delete it->second;
-		}
-		//! Register a class by storing an instance of a descriptor helper class
-		void reg(const std::string &name, ClassDescriptor* descriptor)
-		{
-			classes[name] = descriptor;
-		}
-		
-		//! Return a descriptor following a name, throw an exception if name is invalid
-		const ClassDescriptor* getDescriptor(const std::string& name) const
-		{
-			auto it = classes.find(name);
-			if (it == classes.end())
-			{
-				std::cerr << "No element named " << name << " is registered. Known ones are:\n";
-				dump(std::cerr);
-				throw InvalidElement(
-					(boost::format("Trying to instanciate unknown element %1% from registrar") % name).str()
-				);
-			}
-			return it->second;
-		}
-		
-		//! Create an instance
-		Interface* create(const std::string& name, const Parametrizable::Parameters& params = Parametrizable::Parameters()) const
-		{
-			return getDescriptor(name)->createInstance(name, params);
-		}
-				
-		//! Create an instance from a YAML node
-				
-		//! Get the description of a class
-		const std::string getDescription(const std::string& name) const
-		{
-			return getDescriptor(name)->description();
-		}
-		
-		//! Print the list of registered classes to stream
-		void dump(std::ostream &stream) const
-		{
-			for (auto it = classes.begin(); it != classes.end(); ++it)
-				stream << "- " << it->first << "\n";
-		}
-		
-		//! begin for const iterator over classes descriptions
-		typename DescriptorMap::const_iterator begin() const
-		{	
-			return classes.begin();
-		}
-		//! end for const iterator over classes descriptions
-		typename DescriptorMap::const_iterator end() const
-		{
-			return classes.end();
-		}
-	};
+namespace PointMatcherSupport {
+//! An exception thrown when one tries to instanciate an element that does not exist in the registrar
+struct InvalidElement: std::runtime_error {
+  InvalidElement(const std::string& reason);
+};
 
-	#define REG(name) name##Registrar
-	#define DEF_REGISTRAR(name) PointMatcherSupport::Registrar< name > name##Registrar;
-	#define DEF_REGISTRAR_IFACE(name, ifaceName) PointMatcherSupport::Registrar< ifaceName > name##Registrar;
-	#define ADD_TO_REGISTRAR(name, elementName, element) { \
-		typedef typename PointMatcherSupport::Registrar< name >::template GenericClassDescriptor< element > Desc; \
-		name##Registrar.reg(# elementName, new Desc() ); \
-	}
-	#define ADD_TO_REGISTRAR_NO_PARAM(name, elementName, element) { \
-		typedef typename PointMatcherSupport::Registrar< name >::template GenericClassDescriptorNoParam< element > Desc; \
-		name##Registrar.reg(# elementName, new Desc() ); \
-	}
+//! A factor for subclasses of Interface
+template<typename Interface>
+struct Registrar {
+public:
+  typedef Interface TargetType; //!< alias to recover the template parameter
+
+                //! The interface for class descriptors
+  struct ClassDescriptor {
+    //! Virtual destructor, do nothing
+    virtual ~ClassDescriptor() {}
+    //! Create an instance of Interface using params
+    virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const = 0;
+    //! Return the description of this class
+    virtual const std::string description() const = 0;
+    //! Return the available parameters for this class
+    virtual const Parametrizable::ParametersDoc availableParameters() const = 0;
+  };
+
+  //! A descriptor for a class C that provides parameters
+  template<typename C>
+  struct GenericClassDescriptor: public ClassDescriptor {
+    virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const {
+      C* instance(new C(params));
+
+      // check that there was no unsed parameter
+      for (auto it = params.begin(); it != params.end(); ++it) {
+        if (instance->parametersUsed.find(it->first) == instance->parametersUsed.end())
+          throw Parametrizable::InvalidParameter(
+            (boost::format("Parameter %1% for module %2% was set but is not used") % it->first % className).str());
+      }
+
+      return instance;
+    }
+    virtual const std::string description() const {
+      return C::description();
+    }
+    virtual const Parametrizable::ParametersDoc availableParameters() const {
+      return C::availableParameters();
+    }
+  };
+
+  //! A descriptor for a class C that does not provide any parameter
+  template<typename C>
+  struct GenericClassDescriptorNoParam: public ClassDescriptor {
+    virtual Interface* createInstance(const std::string& className, const Parametrizable::Parameters& params) const {
+      for (auto it = params.begin(); it != params.end(); ++it)
+        throw Parametrizable::InvalidParameter(
+          (boost::format("Parameter %1% was set but module %2% dos not use any parameter") % it->first % className).str());
+      return new C();
+    }
+    virtual const std::string description() const {
+      return C::description();
+    }
+    virtual const Parametrizable::ParametersDoc availableParameters() const {
+      return Parametrizable::ParametersDoc();
+    }
+  };
+
+protected:
+  typedef std::map<std::string, ClassDescriptor*> DescriptorMap; //!< descriptors for sub-classes of Interface, indexed by their names
+  DescriptorMap classes; //!< known classes that can be constructed
+
+public:
+  //! Destructor, remove all classes descriptors
+  ~Registrar() {
+    for (auto it = classes.begin(); it != classes.end(); ++it)
+      delete it->second;
+  }
+  //! Register a class by storing an instance of a descriptor helper class
+  void reg(const std::string& name, ClassDescriptor* descriptor) {
+    classes[name] = descriptor;
+  }
+
+  //! Return a descriptor following a name, throw an exception if name is invalid
+  const ClassDescriptor* getDescriptor(const std::string& name) const {
+    auto it = classes.find(name);
+    if (it == classes.end()) {
+      std::cerr << "No element named " << name << " is registered. Known ones are:\n";
+      dump(std::cerr);
+      throw InvalidElement(
+        (boost::format("Trying to instanciate unknown element %1% from registrar") % name).str());
+    }
+    return it->second;
+  }
+
+  //! Create an instance
+  Interface* create(const std::string& name, const Parametrizable::Parameters& params = Parametrizable::Parameters()) const {
+    return getDescriptor(name)->createInstance(name, params);
+  }
+
+  //! Create an instance from a YAML node
+
+  //! Get the description of a class
+  const std::string getDescription(const std::string& name) const {
+    return getDescriptor(name)->description();
+  }
+
+  //! Print the list of registered classes to stream
+  void dump(std::ostream& stream) const {
+    for (auto it = classes.begin(); it != classes.end(); ++it)
+      stream << "- " << it->first << "\n";
+  }
+
+  //! begin for const iterator over classes descriptions
+  typename DescriptorMap::const_iterator begin() const {
+    return classes.begin();
+  }
+  //! end for const iterator over classes descriptions
+  typename DescriptorMap::const_iterator end() const {
+    return classes.end();
+  }
+};
+
+#define REG(name) name##Registrar
+#define DEF_REGISTRAR(name) PointMatcherSupport::Registrar<name> name##Registrar;
+#define DEF_REGISTRAR_IFACE(name, ifaceName) PointMatcherSupport::Registrar<ifaceName> name##Registrar;
+#define ADD_TO_REGISTRAR(name, elementName, element) \
+  { \
+    typedef typename PointMatcherSupport::Registrar<name>::template GenericClassDescriptor<element> Desc; \
+    name##Registrar.reg(#elementName, new Desc()); \
+  }
+#define ADD_TO_REGISTRAR_NO_PARAM(name, elementName, element) \
+  { \
+    typedef typename PointMatcherSupport::Registrar<name>::template GenericClassDescriptorNoParam<element> Desc; \
+    name##Registrar.reg(#elementName, new Desc()); \
+  }
 } // namespace PointMatcherSupport
 
 #endif // __POINTMATCHER_REGISTRAR_H

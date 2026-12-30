@@ -42,42 +42,39 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif // WIN32
 
 #ifdef _POSIX_TIMERS
-namespace PointMatcherSupport
-{
-	/**
-		High-precision timer class, using clock_gettime() or clock_get_time()
-		
-		The interface is a subset of the one boost::timer provides,
-		but the implementation is much more precise
-		on systems where clock() has low precision, such as glibc.
-		
-		This code gets compiled if _POSIX_TIMERS is set,
-		generally in time.h or unistd.h
-	*/
-	struct timer
-	{
-		//! 64-bit time
-		typedef unsigned long long Time;
-		
-		//! Create and start the timer
-		timer();
-		//! Restart the counter
-		void restart();
-		//! Return elapsed time in seconds
-		double elapsed() const;
+namespace PointMatcherSupport {
+/**
+    High-precision timer class, using clock_gettime() or clock_get_time()
 
-	private:
-		//! Return time at call
-		Time curTime() const;
-		
-		Time _start_time; //! time when counter started
-	};
+    The interface is a subset of the one boost::timer provides,
+    but the implementation is much more precise
+    on systems where clock() has low precision, such as glibc.
+
+    This code gets compiled if _POSIX_TIMERS is set,
+    generally in time.h or unistd.h
+  */
+struct timer {
+  //! 64-bit time
+  typedef unsigned long long Time;
+
+  //! Create and start the timer
+  timer();
+  //! Restart the counter
+  void restart();
+  //! Return elapsed time in seconds
+  double elapsed() const;
+
+private:
+  //! Return time at call
+  Time curTime() const;
+
+  Time _start_time; //! time when counter started
+};
 } // namespace PointMatcherSupport
 #else // _POSIX_TIMERS
 #include <boost/timer.hpp>
-namespace PointMatcherSupport
-{
-	typedef boost::timer timer;
+namespace PointMatcherSupport {
+typedef boost::timer timer;
 }
 #endif // _POSIX_TIMERS
 

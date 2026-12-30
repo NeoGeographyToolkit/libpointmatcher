@@ -40,63 +40,52 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace std;
 
-namespace PointMatcherSupport
-{
-	FileLogger::FileLogger(const Parameters& params):
-		Logger("FileLogger", FileLogger::availableParameters(), params),
-		infoFileName(Parametrizable::get<std::string>("infoFileName")),
-		warningFileName(Parametrizable::get<std::string>("warningFileName")),
-		displayLocation(Parametrizable::get<bool>("displayLocation")),
-		_infoStream(infoFileName.c_str()),
-		_warningStream(warningFileName.c_str())
-	{
-		if (!_infoStream.good())
-			throw runtime_error(string("FileLogger::Cannot open info stream to file ") + infoFileName);
-		if (!_warningStream.good())
-			throw runtime_error(string("FileLogger::Cannot open warning stream to file ") + warningFileName);
-	}
-	
-	bool FileLogger::hasInfoChannel() const
-	{
-		return true; 
-	};
-	
-	void FileLogger::beginInfoEntry(const char *file, unsigned line, const char *func)
-	{
-	}
-	
-	std::ostream* FileLogger::infoStream()
-	{
-		return &_infoStream;
-	}
-	
-	void FileLogger::finishInfoEntry(const char *file, unsigned line, const char *func)
-	{
-		if (displayLocation)
-			_infoStream << " (at " << file << ":" << line << " in " << func << " )" << endl; 
-		else
-			_infoStream << endl;
-	}
-	
-	bool FileLogger::hasWarningChannel() const
-	{
-		return true;
-	}
-	
-	void FileLogger::beginWarningEntry(const char *file, unsigned line, const char *func)
-	{
-	}
-	
-	std::ostream* FileLogger::warningStream()
-	{
-		return &_warningStream;
-	}
-	
-	void FileLogger::finishWarningEntry(const char *file, unsigned line, const char *func)
-	{
-		if (displayLocation)
-			_warningStream << " (at " << file << ":" << line << " in " << func << " )" << endl;
-		else
-			_warningStream << endl;
-	}
+namespace PointMatcherSupport {
+FileLogger::FileLogger(const Parameters& params): Logger("FileLogger", FileLogger::availableParameters(), params),
+                                                  infoFileName(Parametrizable::get<std::string>("infoFileName")),
+                                                  warningFileName(Parametrizable::get<std::string>("warningFileName")),
+                                                  displayLocation(Parametrizable::get<bool>("displayLocation")),
+                                                  _infoStream(infoFileName.c_str()),
+                                                  _warningStream(warningFileName.c_str()) {
+  if (!_infoStream.good())
+    throw runtime_error(string("FileLogger::Cannot open info stream to file ") + infoFileName);
+  if (!_warningStream.good())
+    throw runtime_error(string("FileLogger::Cannot open warning stream to file ") + warningFileName);
+}
+
+bool FileLogger::hasInfoChannel() const {
+  return true;
+};
+
+void FileLogger::beginInfoEntry(const char* file, unsigned line, const char* func) {
+}
+
+std::ostream* FileLogger::infoStream() {
+  return &_infoStream;
+}
+
+void FileLogger::finishInfoEntry(const char* file, unsigned line, const char* func) {
+  if (displayLocation)
+    _infoStream << " (at " << file << ":" << line << " in " << func << " )" << endl;
+  else
+    _infoStream << endl;
+}
+
+bool FileLogger::hasWarningChannel() const {
+  return true;
+}
+
+void FileLogger::beginWarningEntry(const char* file, unsigned line, const char* func) {
+}
+
+std::ostream* FileLogger::warningStream() {
+  return &_warningStream;
+}
+
+void FileLogger::finishWarningEntry(const char* file, unsigned line, const char* func) {
+  if (displayLocation)
+    _warningStream << " (at " << file << ":" << line << " in " << func << " )" << endl;
+  else
+    _warningStream << endl;
+}
 } //PointMatcherSupport

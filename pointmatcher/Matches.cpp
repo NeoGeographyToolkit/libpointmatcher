@@ -44,46 +44,38 @@ PointMatcher<T>::Matches::Matches() {}
 
 //! Construct matches from distances to and identifiers of closest points
 template<typename T>
-PointMatcher<T>::Matches::Matches(const Dists& dists, const Ids ids):
-	dists(dists),
-	ids(ids)
-{}
+PointMatcher<T>::Matches::Matches(const Dists& dists, const Ids ids): dists(dists),
+                                                                      ids(ids) {}
 
 //! Construct uninitialized matches from number of closest points (knn) and number of points (pointsCount)
 template<typename T>
-PointMatcher<T>::Matches::Matches(const int knn, const int pointsCount):
-	dists(Dists(knn, pointsCount)),
-	ids(Ids(knn, pointsCount))
-{}
+PointMatcher<T>::Matches::Matches(const int knn, const int pointsCount): dists(Dists(knn, pointsCount)),
+                                                                         ids(Ids(knn, pointsCount)) {}
 
 //! Get the distance at the T-ratio closest point
 template<typename T>
-T PointMatcher<T>::Matches::getDistsQuantile(const T quantile) const
-{
-	// build array
-	vector<T> values;
-	values.reserve(dists.rows() * dists.cols());
-	for (int x = 0; x < dists.cols(); ++x)
-	{
-		for (int y = 0; y < dists.rows(); ++y)
-		{
-			if (dists(y, x) != numeric_limits<T>::infinity())
-			{
-				values.push_back(dists(y, x));
-			}
-		}
-	}
-	if (values.size() == 0)
-		throw ConvergenceError("no outlier to filter");
-	
-	if (quantile < 0.0 || quantile > 1.0)
-		throw ConvergenceError("quantile must be between 0 and 1");
+T PointMatcher<T>::Matches::getDistsQuantile(const T quantile) const {
+  // build array
+  vector<T> values;
+  values.reserve(dists.rows() * dists.cols());
+  for (int x = 0; x < dists.cols(); ++x) {
+    for (int y = 0; y < dists.rows(); ++y) {
+      if (dists(y, x) != numeric_limits<T>::infinity()) {
+        values.push_back(dists(y, x));
+      }
+    }
+  }
+  if (values.size() == 0)
+    throw ConvergenceError("no outlier to filter");
 
-	// get quantile
-	if (quantile == 1.0)
-		return *max_element(values.begin(), values.end());
-	nth_element(values.begin(), values.begin() + (values.size() * quantile), values.end());
-	return values[values.size() * quantile];
+  if (quantile < 0.0 || quantile > 1.0)
+    throw ConvergenceError("quantile must be between 0 and 1");
+
+  // get quantile
+  if (quantile == 1.0)
+    return *max_element(values.begin(), values.end());
+  nth_element(values.begin(), values.begin() + (values.size() * quantile), values.end());
+  return values[values.size() * quantile];
 }
 
 template struct PointMatcher<float>::Matches;

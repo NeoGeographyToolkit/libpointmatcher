@@ -47,134 +47,123 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <boost/assign/list_of.hpp>
 #include <boost/assign/list_inserter.hpp>
 
+namespace PointMatcherSupport {
+//! A lexical casting function that is an improvements over boost::lexical_cast that can handle "inf", "-inf", "Nan" for float and doubles
+template<typename Target>
+inline Target lexical_cast_scalar_to_string(const std::string& arg) {
+  if (arg == "inf")
+    return std::numeric_limits<Target>::infinity();
+  else if (arg == "-inf")
+    return -std::numeric_limits<Target>::infinity();
+  else if (arg == "nan")
+    return std::numeric_limits<Target>::quiet_NaN();
+  else
+    return boost::lexical_cast<Target>(arg);
+}
 
-namespace PointMatcherSupport
-{	
-	//! A lexical casting function that is an improvements over boost::lexical_cast that can handle "inf", "-inf", "Nan" for float and doubles
-	template<typename Target>
-	inline Target lexical_cast_scalar_to_string(const std::string& arg)
-	{
-		if (arg == "inf")
-			return std::numeric_limits<Target>::infinity();
-		else if (arg == "-inf")
-			return -std::numeric_limits<Target>::infinity();
-		else if (arg == "nan")
-			return std::numeric_limits<Target>::quiet_NaN();
-		else
-			return boost::lexical_cast<Target>(arg);
-	}
+//! Overloaded function for convenience
+template<typename Target>
+inline Target lexical_cast_scalar_to_string(const char*& arg) {
+  return lexical_cast_scalar_to_string<Target>(std::string(arg));
+}
 
-	//! Overloaded function for convenience
-	template<typename Target>
-	inline Target lexical_cast_scalar_to_string(const char*& arg)
-	{
-		return lexical_cast_scalar_to_string<Target>(std::string(arg));
-	}
+//! General case of lexical cast, use boost
+template<typename Target, typename Source>
+inline Target lexical_cast(const Source& arg) {
+  return boost::lexical_cast<Target>(arg);
+}
 
-	
-	//! General case of lexical cast, use boost
-	template<typename Target, typename Source>
-	inline Target lexical_cast(const Source& arg)
-	{
-		return boost::lexical_cast<Target>(arg);
-	}
-	
-	//! Special case of lexical cast to float, use lexical_cast_scalar_to_string
-	template<>
-	inline float lexical_cast(const std::string& arg) { return lexical_cast_scalar_to_string<float>(arg); }
-	//! Special case of lexical cast to float, use lexical_cast_scalar_to_string
-	template<>
-	inline double lexical_cast(const std::string& arg) { return lexical_cast_scalar_to_string<double>(arg); }
-	
-	//
-	
-	//! Return the a string value using lexical_cast
-	template<typename S>
-	std::string toParam(const S& value)
-	{
-		return lexical_cast<std::string>(value);
-	}
-	
-	//! The superclass of classes that are constructed using generic parameters. This class provides the parameter storage and fetching mechanism
-	struct Parametrizable
-	{
-		//! An exception thrown when one tries to fetch the value of an unexisting parameter
-		struct InvalidParameter: std::runtime_error
-		{
-			InvalidParameter(const std::string& reason);
-		};
-		
-		//! A function that returns whether a is smaller than b
-		typedef bool(*LexicalComparison)(std::string a, std::string b);
-		
-		//! Return whether a < b, lexically casted to S
-		template<typename S>
-		static bool Comp(std::string a, std::string b)
-		{
-			return lexical_cast<S>(a) < lexical_cast<S>(b);
-		}
-		
-		//! The documentation of a parameter
-		struct ParameterDoc
-		{
-			std::string name; //!< name
-			std::string doc; //!< short documentation
-			std::string defaultValue; //!< default value
-			std::string minValue; //!< if bounds are checked, minimum value
-			std::string maxValue; //!< if bounds are checked, maxmimu value
-			LexicalComparison comp; //!< pointer to comparison function
-			
-			/*
-			This code is beautiful, this code is correct, this code does not work ;-(
-			Blame gcc bug 9050 (http://gcc.gnu.org/bugzilla/show_bug.cgi?id=9050), shame
-			on them forever and beyond. People being laaaazzzy adopters, I'm forced to use
-			something that works on gcc 4.4.
-			
-			template<typename S>
-			ParameterDoc(const std::string& name, const std::string& doc, const S defaultValue, const S minValue, const S maxValue = std::numeric_limits<S>::max());
-			template<typename S>
-			ParameterDoc(const std::string& name, const std::string& doc, const S defaultValue);
-			*/
-			ParameterDoc(const std::string& name, const std::string& doc, const std::string& defaultValue, const std::string& minValue, const std::string& maxValue, LexicalComparison comp);
-			ParameterDoc(const std::string& name, const std::string& doc, const std::string& defaultValue);
-			
-			friend std::ostream& operator<< (std::ostream& o, const ParameterDoc& p);
-		};
-		
-		//! The documentation of all parameters
-		typedef std::vector<ParameterDoc> ParametersDoc;
-		
-		/*
-		Again, not used because fo gcc bug 9050
-		struct Parameter: public std::string
-		{
-			template<typename S>
-			Parameter(const S value);
-			Parameter(){}
-		};
-		*/
-		typedef std::string Parameter; //!< alias
-		typedef std::map<std::string, Parameter> Parameters; //!< Parameters stored as a map of string->string
-		typedef std::set<std::string> ParametersUsed; //!< Parameters whose value has been read
-		
-		const std::string className; //!< name of the class
-		const ParametersDoc parametersDoc; //!< documentation of parameters
-		Parameters parameters; //!< parameters with their values encoded in string
-		ParametersUsed parametersUsed; //!< parameters whose value has actually been read
-		
-		Parametrizable();
-		Parametrizable(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params);
-		virtual ~Parametrizable();
-		
-		std::string getParamValueString(const std::string& paramName);
-		
-		//! Return the value of paramName, lexically-casted to S
-		template<typename S>
-		S get(const std::string& paramName) { return lexical_cast<S>(getParamValueString(paramName)); }
-		
-		friend std::ostream& operator<< (std::ostream& o, const Parametrizable& p);
-	};
-	std::ostream& operator<< (std::ostream& o, const Parametrizable::ParametersDoc& p);
+//! Special case of lexical cast to float, use lexical_cast_scalar_to_string
+template<>
+inline float lexical_cast(const std::string& arg) { return lexical_cast_scalar_to_string<float>(arg); }
+//! Special case of lexical cast to float, use lexical_cast_scalar_to_string
+template<>
+inline double lexical_cast(const std::string& arg) { return lexical_cast_scalar_to_string<double>(arg); }
+
+//
+
+//! Return the a string value using lexical_cast
+template<typename S>
+std::string toParam(const S& value) {
+  return lexical_cast<std::string>(value);
+}
+
+//! The superclass of classes that are constructed using generic parameters. This class provides the parameter storage and fetching mechanism
+struct Parametrizable {
+  //! An exception thrown when one tries to fetch the value of an unexisting parameter
+  struct InvalidParameter: std::runtime_error {
+    InvalidParameter(const std::string& reason);
+  };
+
+  //! A function that returns whether a is smaller than b
+  typedef bool (*LexicalComparison)(std::string a, std::string b);
+
+  //! Return whether a < b, lexically casted to S
+  template<typename S>
+  static bool Comp(std::string a, std::string b) {
+    return lexical_cast<S>(a) < lexical_cast<S>(b);
+  }
+
+  //! The documentation of a parameter
+  struct ParameterDoc {
+    std::string name; //!< name
+    std::string doc; //!< short documentation
+    std::string defaultValue; //!< default value
+    std::string minValue; //!< if bounds are checked, minimum value
+    std::string maxValue; //!< if bounds are checked, maxmimu value
+    LexicalComparison comp; //!< pointer to comparison function
+
+                        /*
+      This code is beautiful, this code is correct, this code does not work ;-(
+      Blame gcc bug 9050 (http://gcc.gnu.org/bugzilla/show_bug.cgi?id=9050), shame
+      on them forever and beyond. People being laaaazzzy adopters, I'm forced to use
+      something that works on gcc 4.4.
+
+      template<typename S>
+      ParameterDoc(const std::string& name, const std::string& doc, const S defaultValue, const S minValue, const S maxValue = std::numeric_limits<S>::max());
+      template<typename S>
+      ParameterDoc(const std::string& name, const std::string& doc, const S defaultValue);
+      */
+    ParameterDoc(const std::string& name, const std::string& doc, const std::string& defaultValue, const std::string& minValue, const std::string& maxValue, LexicalComparison comp);
+    ParameterDoc(const std::string& name, const std::string& doc, const std::string& defaultValue);
+
+    friend std::ostream& operator<<(std::ostream& o, const ParameterDoc& p);
+  };
+
+  //! The documentation of all parameters
+  typedef std::vector<ParameterDoc> ParametersDoc;
+
+  /*
+    Again, not used because fo gcc bug 9050
+    struct Parameter: public std::string
+    {
+      template<typename S>
+      Parameter(const S value);
+      Parameter(){}
+    };
+    */
+  typedef std::string Parameter; //!< alias
+  typedef std::map<std::string, Parameter> Parameters; //!< Parameters stored as a map of string->string
+  typedef std::set<std::string> ParametersUsed; //!< Parameters whose value has been read
+
+  const std::string className; //!< name of the class
+  const ParametersDoc parametersDoc; //!< documentation of parameters
+  Parameters parameters; //!< parameters with their values encoded in string
+  ParametersUsed parametersUsed; //!< parameters whose value has actually been read
+
+  Parametrizable();
+  Parametrizable(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params);
+  virtual ~Parametrizable();
+
+  std::string getParamValueString(const std::string& paramName);
+
+  //! Return the value of paramName, lexically-casted to S
+  template<typename S>
+  S get(const std::string& paramName) { return lexical_cast<S>(getParamValueString(paramName)); }
+
+  friend std::ostream& operator<<(std::ostream& o, const Parametrizable& p);
+};
+std::ostream& operator<<(std::ostream& o, const Parametrizable::ParametersDoc& p);
 } // namespace PointMatcherSupport
 
 #endif // __POINTMATCHER_PARAMETRIZABLE_H

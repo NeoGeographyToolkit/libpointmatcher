@@ -38,53 +38,43 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //! Construct without parameter
 template<typename T>
-PointMatcher<T>::Inspector::Inspector()
-{}
+PointMatcher<T>::Inspector::Inspector() {}
 
 //! Construct with parameters
 template<typename T>
-PointMatcher<T>::Inspector::Inspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Parametrizable(className,paramsDoc,params)
-{}
+PointMatcher<T>::Inspector::Inspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Parametrizable(className, paramsDoc, params) {}
 
 //! virtual destructor
 template<typename T>
-PointMatcher<T>::Inspector::~Inspector()
-{}
+PointMatcher<T>::Inspector::~Inspector() {}
 
 //! Start a new ICP operation or sequence
 template<typename T>
-void PointMatcher<T>::Inspector::init()
-{}
+void PointMatcher<T>::Inspector::init() {}
 
 // performance statistics
 
 //! Add a value for statistics name, create it if new
 template<typename T>
-void PointMatcher<T>::Inspector::addStat(const std::string& name, double data)
-{}
+void PointMatcher<T>::Inspector::addStat(const std::string& name, double data) {}
 
 //! Dump all statistics in CSV format
 template<typename T>
-void PointMatcher<T>::Inspector::dumpStats(std::ostream& stream)
-{}
+void PointMatcher<T>::Inspector::dumpStats(std::ostream& stream) {}
 
 //! Dump header for all statistics
 template<typename T>
-void PointMatcher<T>::Inspector::dumpStatsHeader(std::ostream& stream)
-{}
+void PointMatcher<T>::Inspector::dumpStatsHeader(std::ostream& stream) {}
 
-// data statistics 
+// data statistics
 
 //! Dump the state of a given iteration
 template<typename T>
-void PointMatcher<T>::Inspector::dumpIteration(const size_t iterationNumber, const TransformationParameters& parameters, const DataPoints& filteredReference, const DataPoints& reading, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationCheckers& transformationCheckers)
-{}
+void PointMatcher<T>::Inspector::dumpIteration(const size_t iterationNumber, const TransformationParameters& parameters, const DataPoints& filteredReference, const DataPoints& reading, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationCheckers& transformationCheckers) {}
 
 //! Tell the inspector the ICP operation is completed
 template<typename T>
-void PointMatcher<T>::Inspector::finish(const size_t iterationCount)
-{}
+void PointMatcher<T>::Inspector::finish(const size_t iterationCount) {}
 
 template struct PointMatcher<float>::Inspector;
 template struct PointMatcher<double>::Inspector;

@@ -36,43 +36,42 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __POINTMATCHER_PRIVATE_H
 #define __POINTMATCHER_PRIVATE_H
 
-namespace PointMatcherSupport
-{
-	//! Mutex to protect creation and deletion of logger
-	extern std::mutex loggerMutex;
-	//! Logger pointer
-	extern std::shared_ptr<Logger> logger;
-	
-	// macros holding the name of current function, send patches for your favourite compiler
-	#if defined(MSVC)
-		#define __POINTMATCHER_FUNCTION__ __FUNCSIG__
-	#elif defined(__GNUC__)
-		#define __POINTMATCHER_FUNCTION__ __PRETTY_FUNCTION__
-	#else
-		#define __POINTMATCHER_FUNCTION__ ""
-	#endif
-	
-	// macros for logging
-	#define LOG_INFO_STREAM(args) \
-	{ \
-		std::lock_guard<std::mutex> lock(PointMatcherSupport::loggerMutex); \
-		if (PointMatcherSupport::logger.get() && \
-			PointMatcherSupport::logger->hasInfoChannel()) { \
-			PointMatcherSupport::logger->beginInfoEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
-			(*PointMatcherSupport::logger->infoStream()) << args; \
-			PointMatcherSupport::logger->finishInfoEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
-		} \
-	}
-	#define LOG_WARNING_STREAM(args) \
-	{ \
-		std::lock_guard<std::mutex> lock(PointMatcherSupport::loggerMutex); \
-		if (PointMatcherSupport::logger.get() && \
-			PointMatcherSupport::logger->hasWarningChannel()) { \
-			PointMatcherSupport::logger->beginWarningEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
-			(*PointMatcherSupport::logger->warningStream()) << args; \
-			PointMatcherSupport::logger->finishWarningEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
-		} \
-	}
+namespace PointMatcherSupport {
+//! Mutex to protect creation and deletion of logger
+extern std::mutex loggerMutex;
+//! Logger pointer
+extern std::shared_ptr<Logger> logger;
+
+// macros holding the name of current function, send patches for your favourite compiler
+#if defined(MSVC)
+#define __POINTMATCHER_FUNCTION__ __FUNCSIG__
+#elif defined(__GNUC__)
+#define __POINTMATCHER_FUNCTION__ __PRETTY_FUNCTION__
+#else
+#define __POINTMATCHER_FUNCTION__ ""
+#endif
+
+// macros for logging
+#define LOG_INFO_STREAM(args) \
+  { \
+    std::lock_guard<std::mutex> lock(PointMatcherSupport::loggerMutex); \
+    if (PointMatcherSupport::logger.get() && \
+        PointMatcherSupport::logger->hasInfoChannel()) { \
+      PointMatcherSupport::logger->beginInfoEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
+      (*PointMatcherSupport::logger->infoStream()) << args; \
+      PointMatcherSupport::logger->finishInfoEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
+    } \
+  }
+#define LOG_WARNING_STREAM(args) \
+  { \
+    std::lock_guard<std::mutex> lock(PointMatcherSupport::loggerMutex); \
+    if (PointMatcherSupport::logger.get() && \
+        PointMatcherSupport::logger->hasWarningChannel()) { \
+      PointMatcherSupport::logger->beginWarningEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
+      (*PointMatcherSupport::logger->warningStream()) << args; \
+      PointMatcherSupport::logger->finishWarningEntry(__FILE__, __LINE__, __POINTMATCHER_FUNCTION__); \
+    } \
+  }
 
 };
 

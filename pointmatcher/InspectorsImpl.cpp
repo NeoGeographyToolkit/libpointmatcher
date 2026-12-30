@@ -46,131 +46,114 @@ using namespace std;
 using namespace PointMatcherSupport;
 
 template<typename T>
-InspectorsImpl<T>::PerformanceInspector::PerformanceInspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Inspector(className,paramsDoc,params),
-	baseFileName(Parametrizable::get<string>("baseFileName")),
-	bDumpPerfOnExit(Parametrizable::get<bool>("dumpPerfOnExit")),
-	bDumpStats(Parametrizable::get<bool>("dumpStats")),
-	bDumpIterationInfo(Parametrizable::get<bool>("dumpIterationInfo")),
-	streamIter(nullptr)
-{}
+InspectorsImpl<T>::PerformanceInspector::PerformanceInspector(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Inspector(className, paramsDoc, params),
+                                                                                                                                                      baseFileName(Parametrizable::get<string>("baseFileName")),
+                                                                                                                                                      bDumpPerfOnExit(Parametrizable::get<bool>("dumpPerfOnExit")),
+                                                                                                                                                      bDumpStats(Parametrizable::get<bool>("dumpStats")),
+                                                                                                                                                      bDumpIterationInfo(Parametrizable::get<bool>("dumpIterationInfo")),
+                                                                                                                                                      streamIter(nullptr) {}
 
 template<typename T>
-InspectorsImpl<T>::PerformanceInspector::PerformanceInspector(const Parameters& params):
-	Inspector("PerformanceInspector", PerformanceInspector::availableParameters(), params),
-	baseFileName(Parametrizable::get<string>("baseFileName")),
-	bDumpPerfOnExit(Parametrizable::get<bool>("dumpPerfOnExit")),
-	bDumpStats(Parametrizable::get<bool>("dumpStats")),
-	bDumpIterationInfo(Parametrizable::get<bool>("dumpIterationInfo")),
-	streamIter(nullptr)
-{}
+InspectorsImpl<T>::PerformanceInspector::PerformanceInspector(const Parameters& params): Inspector("PerformanceInspector", PerformanceInspector::availableParameters(), params),
+                                                                                         baseFileName(Parametrizable::get<string>("baseFileName")),
+                                                                                         bDumpPerfOnExit(Parametrizable::get<bool>("dumpPerfOnExit")),
+                                                                                         bDumpStats(Parametrizable::get<bool>("dumpStats")),
+                                                                                         bDumpIterationInfo(Parametrizable::get<bool>("dumpIterationInfo")),
+                                                                                         streamIter(nullptr) {}
 
 template<typename T>
-void InspectorsImpl<T>::PerformanceInspector::init()
-{
-	if (!bDumpIterationInfo || baseFileName.empty())
-		return;
+void InspectorsImpl<T>::PerformanceInspector::init() {
+  if (!bDumpIterationInfo || baseFileName.empty())
+    return;
 
-	ostringstream oss;
-	oss << baseFileName << "-iterationInfo.csv";
+  ostringstream oss;
+  oss << baseFileName << "-iterationInfo.csv";
 
-	streamIter = new ofstream(oss.str().c_str());
-	if (streamIter->fail())
-		throw std::runtime_error("Couldn't open the file \"" + oss.str() + "\".");
+  streamIter = new ofstream(oss.str().c_str());
+  if (streamIter->fail())
+    throw std::runtime_error("Couldn't open the file \"" + oss.str() + "\".");
 }
 
 template<typename T>
-void InspectorsImpl<T>::PerformanceInspector::addStat(const std::string& name, double data)
-{
-	if (!bDumpStats) return;
+void InspectorsImpl<T>::PerformanceInspector::addStat(const std::string& name, double data) {
+  if (!bDumpStats)
+    return;
 
-	HistogramMap::iterator it(stats.find(name));
-	if (it == stats.end()) {
-		LOG_INFO_STREAM("Adding new stat: " << name);
-		it = stats.insert(HistogramMap::value_type(name, Histogram(16, name, baseFileName, bDumpPerfOnExit))).first;
-	}
-	it->second.push_back(data);
+  HistogramMap::iterator it(stats.find(name));
+  if (it == stats.end()) {
+    LOG_INFO_STREAM("Adding new stat: " << name);
+    it = stats.insert(HistogramMap::value_type(name, Histogram(16, name, baseFileName, bDumpPerfOnExit))).first;
+  }
+  it->second.push_back(data);
 }
 
 template<typename T>
-void InspectorsImpl<T>::PerformanceInspector::dumpStats(std::ostream& stream)
-{
-	for (auto it = stats.begin(); it != stats.end(); ++it)
-	{
-		it->second.dumpStats(stream);
-		auto jt = it;
-		++jt;
-		if (jt != stats.end())
-			stream << ", ";
-	}
+void InspectorsImpl<T>::PerformanceInspector::dumpStats(std::ostream& stream) {
+  for (auto it = stats.begin(); it != stats.end(); ++it) {
+    it->second.dumpStats(stream);
+    auto jt = it;
+    ++jt;
+    if (jt != stats.end())
+      stream << ", ";
+  }
 }
 
 template<typename T>
-void InspectorsImpl<T>::PerformanceInspector::dumpStatsHeader(std::ostream& stream)
-{
-	for (auto it = stats.begin(); it != stats.end(); ++it)
-	{
-		it->second.dumpStatsHeader(stream);
-		auto jt = it;
-		++jt;
-		if (jt != stats.end())
-			stream << ", ";
-	}
+void InspectorsImpl<T>::PerformanceInspector::dumpStatsHeader(std::ostream& stream) {
+  for (auto it = stats.begin(); it != stats.end(); ++it) {
+    it->second.dumpStatsHeader(stream);
+    auto jt = it;
+    ++jt;
+    if (jt != stats.end())
+      stream << ", ";
+  }
 }
 
 template<typename T>
 void InspectorsImpl<T>::PerformanceInspector::dumpIteration(
-	const size_t iterationNumber,
-	const TransformationParameters& parameters,
-	const DataPoints& filteredReference,
-	const DataPoints& reading,
-	const Matches& matches,
-	const OutlierWeights& outlierWeights,
-	const TransformationCheckers& transCheck)
-{
-	if (!bDumpIterationInfo || !streamIter)
-		return;
+  const size_t iterationNumber,
+  const TransformationParameters& parameters,
+  const DataPoints& filteredReference,
+  const DataPoints& reading,
+  const Matches& matches,
+  const OutlierWeights& outlierWeights,
+  const TransformationCheckers& transCheck) {
+  if (!bDumpIterationInfo || !streamIter)
+    return;
 
-	if (iterationNumber == 0)
-	{
-		// Build header
-		for (unsigned int j = 0; j < transCheck.size(); j++)
-		{
-			for (unsigned int i = 0; i < transCheck[j]->getConditionVariableNames().size(); i++)
-			{
-				if (!(j == 0 && i == 0))
-					*streamIter << ", ";
-				*streamIter << transCheck[j]->getConditionVariableNames()[i] << ", ";
-				*streamIter << transCheck[j]->getLimitNames()[i];
-			}
-		}
+  if (iterationNumber == 0) {
+    // Build header
+    for (unsigned int j = 0; j < transCheck.size(); j++) {
+      for (unsigned int i = 0; i < transCheck[j]->getConditionVariableNames().size(); i++) {
+        if (!(j == 0 && i == 0))
+          *streamIter << ", ";
+        *streamIter << transCheck[j]->getConditionVariableNames()[i] << ", ";
+        *streamIter << transCheck[j]->getLimitNames()[i];
+      }
+    }
 
-		*streamIter << "\n";
-	}
+    *streamIter << "\n";
+  }
 
-	for (unsigned int j = 0; j < transCheck.size(); j++)
-	{
-		for (unsigned int i = 0; i < transCheck[j]->getConditionVariables().size(); i++)
-		{
-			if (!(j == 0 && i == 0))
-				*streamIter << ", ";
+  for (unsigned int j = 0; j < transCheck.size(); j++) {
+    for (unsigned int i = 0; i < transCheck[j]->getConditionVariables().size(); i++) {
+      if (!(j == 0 && i == 0))
+        *streamIter << ", ";
 
-			*streamIter << transCheck[j]->getConditionVariables()[i] << ", ";
-			*streamIter << transCheck[j]->getLimits()[i];
-		}
-	}
+      *streamIter << transCheck[j]->getConditionVariables()[i] << ", ";
+      *streamIter << transCheck[j]->getLimits()[i];
+    }
+  }
 
-	*streamIter << "\n";
+  *streamIter << "\n";
 }
 
 template<typename T>
-void InspectorsImpl<T>::PerformanceInspector::finish(const size_t iterationCount)
-{
-	if (streamIter)
-	{
-		delete streamIter;
-		streamIter = nullptr;
-	}
+void InspectorsImpl<T>::PerformanceInspector::finish(const size_t iterationCount) {
+  if (streamIter) {
+    delete streamIter;
+    streamIter = nullptr;
+  }
 }
 
 template struct InspectorsImpl<float>::PerformanceInspector;

@@ -41,68 +41,53 @@ using namespace std;
 
 //! Construct without parameter
 template<typename T>
-PointMatcher<T>::OutlierFilter::OutlierFilter()
-{}
+PointMatcher<T>::OutlierFilter::OutlierFilter() {}
 
 //! Construct with parameters
 template<typename T>
-PointMatcher<T>::OutlierFilter::OutlierFilter(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Parametrizable(className,paramsDoc,params)
-{}
+PointMatcher<T>::OutlierFilter::OutlierFilter(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Parametrizable(className, paramsDoc, params) {}
 
 //! virtual destructor
 template<typename T>
-PointMatcher<T>::OutlierFilter::~OutlierFilter()
-{}
+PointMatcher<T>::OutlierFilter::~OutlierFilter() {}
 
 template struct PointMatcher<float>::OutlierFilter;
 template struct PointMatcher<double>::OutlierFilter;
 
-
 //! Apply outlier-detection chain
 template<typename T>
 typename PointMatcher<T>::OutlierWeights PointMatcher<T>::OutlierFilters::compute(
-	const DataPoints& filteredReading,
-	const DataPoints& filteredReference,
-	const Matches& input)
-{
-	//FIXME: Why we filter infinit distance only when no filter?
-	if (this->empty())
-	{
-		// we do not have any filter, therefore we must put 0 weights for infinite distances
-		OutlierWeights w(input.dists.rows(), input.dists.cols());
-		for (int x = 0; x < w.cols(); ++x)
-		{
-			for (int y = 0; y < w.rows(); ++y)
-			{
-				if (input.dists(y, x) == numeric_limits<T>::infinity())
-					w(y, x) = 0;
-				else
-					w(y, x) = 1;
-			}
-		}
-		return w;
-	}
-	else
-	{
-		// apply filters, they should take care of infinite distances
-		//LOG_INFO_STREAM("Applying " << this->size() << " Outlier filters" );
-		OutlierWeights w = (*this->begin())->compute(filteredReading, filteredReference, input);
-		//LOG_INFO_STREAM("* " << (*this->begin())->className );
-		if (this->size() > 1)
-		{
-			for (OutlierFiltersConstIt it = (this->begin() + 1); it != this->end(); ++it)
-			{
-				w = w.array() * (*it)->compute(filteredReading, filteredReference, input).array();
-				//LOG_INFO_STREAM("* " << (*it)->className );
-			}
-		}
+  const DataPoints& filteredReading,
+  const DataPoints& filteredReference,
+  const Matches& input) {
+  //FIXME: Why we filter infinit distance only when no filter?
+  if (this->empty()) {
+    // we do not have any filter, therefore we must put 0 weights for infinite distances
+    OutlierWeights w(input.dists.rows(), input.dists.cols());
+    for (int x = 0; x < w.cols(); ++x) {
+      for (int y = 0; y < w.rows(); ++y) {
+        if (input.dists(y, x) == numeric_limits<T>::infinity())
+          w(y, x) = 0;
+        else
+          w(y, x) = 1;
+      }
+    }
+    return w;
+  } else {
+    // apply filters, they should take care of infinite distances
+    //LOG_INFO_STREAM("Applying " << this->size() << " Outlier filters" );
+    OutlierWeights w = (*this->begin())->compute(filteredReading, filteredReference, input);
+    //LOG_INFO_STREAM("* " << (*this->begin())->className );
+    if (this->size() > 1) {
+      for (OutlierFiltersConstIt it = (this->begin() + 1); it != this->end(); ++it) {
+        w = w.array() * (*it)->compute(filteredReading, filteredReference, input).array();
+        //LOG_INFO_STREAM("* " << (*it)->className );
+      }
+    }
 
-		return w;
-	}
+    return w;
+  }
 }
-
-
 
 template struct PointMatcher<float>::OutlierFilters;
 template struct PointMatcher<double>::OutlierFilters;

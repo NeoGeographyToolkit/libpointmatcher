@@ -38,34 +38,27 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //! Construct without parameter
 template<typename T>
-PointMatcher<T>::Transformation::Transformation()
-{}
+PointMatcher<T>::Transformation::Transformation() {}
 
 //! Construct with parameters
 template<typename T>
-PointMatcher<T>::Transformation::Transformation(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Parametrizable(className,paramsDoc,params)
-{}
+PointMatcher<T>::Transformation::Transformation(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Parametrizable(className, paramsDoc, params) {}
 
 //! virtual destructor
 template<typename T>
-PointMatcher<T>::Transformation::~Transformation()
-{}
+PointMatcher<T>::Transformation::~Transformation() {}
 
 template struct PointMatcher<float>::Transformation;
 template struct PointMatcher<double>::Transformation;
 
-
 //! Apply this chain to cloud, using parameters, mutates cloud
 template<typename T>
-void PointMatcher<T>::Transformations::apply(DataPoints& cloud, const TransformationParameters& parameters) const
-{
-	DataPoints transformedCloud;
-	for (TransformationsConstIt it = this->begin(); it != this->end(); ++it)
-	{
-		transformedCloud = (*it)->compute(cloud, parameters);
-		swapDataPoints(cloud, transformedCloud);
-	}
+void PointMatcher<T>::Transformations::apply(DataPoints& cloud, const TransformationParameters& parameters) const {
+  DataPoints transformedCloud;
+  for (TransformationsConstIt it = this->begin(); it != this->end(); ++it) {
+    transformedCloud = (*it)->compute(cloud, parameters);
+    swapDataPoints(cloud, transformedCloud);
+  }
 }
 
 template struct PointMatcher<float>::Transformations;

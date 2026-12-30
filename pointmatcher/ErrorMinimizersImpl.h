@@ -39,145 +39,126 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PointMatcher.h"
 
 template<typename T>
-struct ErrorMinimizersImpl
-{
-	typedef PointMatcherSupport::Parametrizable Parametrizable;
-	typedef PointMatcherSupport::Parametrizable P;
-	typedef Parametrizable::Parameters Parameters;
-	typedef Parametrizable::ParameterDoc ParameterDoc;
-	typedef Parametrizable::ParametersDoc ParametersDoc;
-	
-	typedef typename PointMatcher<T>::DataPoints DataPoints;
-	typedef typename PointMatcher<T>::Matches Matches;
-	typedef typename PointMatcher<T>::OutlierWeights OutlierWeights;
-	typedef typename PointMatcher<T>::ErrorMinimizer ErrorMinimizer;
-	typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
-	typedef typename PointMatcher<T>::Vector Vector;
-	typedef typename PointMatcher<T>::Matrix Matrix;
-	
-	struct IdentityErrorMinimizer: ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Does nothing.";
-		}
-		
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-	};
+struct ErrorMinimizersImpl {
+  typedef PointMatcherSupport::Parametrizable Parametrizable;
+  typedef PointMatcherSupport::Parametrizable P;
+  typedef Parametrizable::Parameters Parameters;
+  typedef Parametrizable::ParameterDoc ParameterDoc;
+  typedef Parametrizable::ParametersDoc ParametersDoc;
 
-	struct PointToPointErrorMinimizer: ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-point error. Based on SVD decomposition. Per Besl1992Point2Point.";
-		}
-		
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-	};
+  typedef typename PointMatcher<T>::DataPoints DataPoints;
+  typedef typename PointMatcher<T>::Matches Matches;
+  typedef typename PointMatcher<T>::OutlierWeights OutlierWeights;
+  typedef typename PointMatcher<T>::ErrorMinimizer ErrorMinimizer;
+  typedef typename PointMatcher<T>::TransformationParameters TransformationParameters;
+  typedef typename PointMatcher<T>::Vector Vector;
+  typedef typename PointMatcher<T>::Matrix Matrix;
 
-  	struct PointToPointSimilarityErrorMinimizer: ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-point similarity error (rotation + translation + scale). The scale is the same for all coordinates. Based on SVD decomposition. Per Umeyama1991.";
-		}
-		
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-	};
+  struct IdentityErrorMinimizer: ErrorMinimizer {
+    inline static const std::string description() {
+      return "Does nothing.";
+    }
 
-	struct PointToPlaneErrorMinimizer: public ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-plane error (or point-to-line in 2D). Per Chen1991Point2Plane.";
-		}
-		
-		inline static const ParametersDoc availableParameters()
-		{
-			return {
-				{ "force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
-			};
-		}
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+  };
 
-		const bool force2D;
-		
-		PointToPlaneErrorMinimizer(const Parameters& params = Parameters());
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-	};
+  struct PointToPointErrorMinimizer: ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-point error. Based on SVD decomposition. Per Besl1992Point2Point.";
+    }
 
-	struct PointToPlaneSimilarityErrorMinimizer: public ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-plane similarity error.";
-		}
-		
-		inline static const ParametersDoc availableParameters()
-		{
-			return {
-				{ "force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
-			};
-		}
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+  };
 
-		const bool force2D;
-		
-		PointToPlaneSimilarityErrorMinimizer(const Parameters& params = Parameters());
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-	};
+  struct PointToPointSimilarityErrorMinimizer: ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-point similarity error (rotation + translation + scale). The scale is the same for all coordinates. Based on SVD decomposition. Per Umeyama1991.";
+    }
 
-        struct PointToPointWithCovErrorMinimizer: ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-point error. Based on SVD decomposition. Based on Besl1992Point2Point. Covariance estimation based on Censi2007ICPCovariance.";
-		}
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+  };
 
-		inline static const ParametersDoc availableParameters()
-		{
-			return {
-				{ "sensorStdDev", "sensor standard deviation", "0.01", "0.", "inf", &P::Comp<T>},
-			};
-		}
+  struct PointToPlaneErrorMinimizer: public ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-plane error (or point-to-line in 2D). Per Chen1991Point2Plane.";
+    }
 
-	    const T sensorStdDev;
-		Matrix covMatrix;
+    inline static const ParametersDoc availableParameters() {
+      return {
+        {"force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
+      };
+    }
 
-		PointToPointWithCovErrorMinimizer(const Parameters& params = Parameters());
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-		virtual Matrix getCovariance() const;
-		Matrix estimateCovariance(const DataPoints& reading, const DataPoints& reference, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationParameters& transformation);
-	};
+    const bool force2D;
 
-	struct PointToPlaneWithCovErrorMinimizer: public ErrorMinimizer
-	{
-		inline static const std::string description()
-		{
-			return "Point-to-plane error (or point-to-line in 2D). Based on Chen1991Point2Plane. Covariance estimation based on Censi2007ICPCovariance.";
-		}
-		
-		inline static const ParametersDoc availableParameters()
-		{
-			return {
-				{ "force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
-				{ "sensorStdDev", "sensor standard deviation", "0.01", "0.", "inf", &P::Comp<T>},
-			};
-		}
+    PointToPlaneErrorMinimizer(const Parameters& params = Parameters());
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+  };
 
-		const bool force2D;
-	    const T sensorStdDev;
-		Matrix covMatrix;
-		
-		PointToPlaneWithCovErrorMinimizer(const Parameters& params = Parameters());
-		virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
-		virtual T getOverlap() const;
-		virtual Matrix getCovariance() const;
-		Matrix estimateCovariance(const DataPoints& reading, const DataPoints& reference, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationParameters& transformation);
-	};
+  struct PointToPlaneSimilarityErrorMinimizer: public ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-plane similarity error.";
+    }
+
+    inline static const ParametersDoc availableParameters() {
+      return {
+        {"force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
+      };
+    }
+
+    const bool force2D;
+
+    PointToPlaneSimilarityErrorMinimizer(const Parameters& params = Parameters());
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+  };
+
+  struct PointToPointWithCovErrorMinimizer: ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-point error. Based on SVD decomposition. Based on Besl1992Point2Point. Covariance estimation based on Censi2007ICPCovariance.";
+    }
+
+    inline static const ParametersDoc availableParameters() {
+      return {
+        {"sensorStdDev", "sensor standard deviation", "0.01", "0.", "inf", &P::Comp<T>},
+      };
+    }
+
+    const T sensorStdDev;
+    Matrix covMatrix;
+
+    PointToPointWithCovErrorMinimizer(const Parameters& params = Parameters());
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+    virtual Matrix getCovariance() const;
+    Matrix estimateCovariance(const DataPoints& reading, const DataPoints& reference, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationParameters& transformation);
+  };
+
+  struct PointToPlaneWithCovErrorMinimizer: public ErrorMinimizer {
+    inline static const std::string description() {
+      return "Point-to-plane error (or point-to-line in 2D). Based on Chen1991Point2Plane. Covariance estimation based on Censi2007ICPCovariance.";
+    }
+
+    inline static const ParametersDoc availableParameters() {
+      return {
+        {"force2D", "If set to true(1), the minimization will be force to give a solution in 2D (i.e., on the XY-plane) even with 3D inputs.", "0", "0", "1", &P::Comp<bool>},
+        {"sensorStdDev", "sensor standard deviation", "0.01", "0.", "inf", &P::Comp<T>},
+      };
+    }
+
+    const bool force2D;
+    const T sensorStdDev;
+    Matrix covMatrix;
+
+    PointToPlaneWithCovErrorMinimizer(const Parameters& params = Parameters());
+    virtual TransformationParameters compute(const DataPoints& filteredReading, const DataPoints& filteredReference, const OutlierWeights& outlierWeights, const Matches& matches);
+    virtual T getOverlap() const;
+    virtual Matrix getCovariance() const;
+    Matrix estimateCovariance(const DataPoints& reading, const DataPoints& reference, const Matches& matches, const OutlierWeights& outlierWeights, const TransformationParameters& transformation);
+  };
 }; // ErrorMinimizersImpl
 
 #endif // __POINTMATCHER_ERRORMINIMIZER_H

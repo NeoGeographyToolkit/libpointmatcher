@@ -39,9 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //! Construct the exception with an error message
 template<typename T>
-PointMatcher<T>::ConvergenceError::ConvergenceError(const std::string& reason):
-	runtime_error(reason)
-{} 
+PointMatcher<T>::ConvergenceError::ConvergenceError(const std::string& reason): runtime_error(reason) {}
 
 template struct PointMatcher<float>::ConvergenceError;
 template struct PointMatcher<double>::ConvergenceError;

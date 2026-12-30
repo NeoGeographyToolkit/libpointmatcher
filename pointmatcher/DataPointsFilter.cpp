@@ -38,76 +38,64 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //! Construct without parameter
 template<typename T>
-PointMatcher<T>::DataPointsFilter::DataPointsFilter()
-{} 
+PointMatcher<T>::DataPointsFilter::DataPointsFilter() {}
 
 //! Construct with parameters
 template<typename T>
-PointMatcher<T>::DataPointsFilter::DataPointsFilter(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params):
-	Parametrizable(className,paramsDoc,params)
-{}
+PointMatcher<T>::DataPointsFilter::DataPointsFilter(const std::string& className, const ParametersDoc paramsDoc, const Parameters& params): Parametrizable(className, paramsDoc, params) {}
 
 //! virtual destructor
 template<typename T>
-PointMatcher<T>::DataPointsFilter::~DataPointsFilter()
-{} 
+PointMatcher<T>::DataPointsFilter::~DataPointsFilter() {}
 
 //! Init this filter
 template<typename T>
-void PointMatcher<T>::DataPointsFilter::init()
-{}
+void PointMatcher<T>::DataPointsFilter::init() {}
 
 template struct PointMatcher<float>::DataPointsFilter;
 template struct PointMatcher<double>::DataPointsFilter;
 
-
 //! Construct an empty chain
 template<typename T>
-PointMatcher<T>::DataPointsFilters::DataPointsFilters()
-{}
+PointMatcher<T>::DataPointsFilters::DataPointsFilters() {}
 
 //! Construct a chain from a YAML file
 template<typename T>
-PointMatcher<T>::DataPointsFilters::DataPointsFilters(std::istream& in)
-{
+PointMatcher<T>::DataPointsFilters::DataPointsFilters(std::istream& in) {
 }
 
 //! Init the chain
 template<typename T>
-void PointMatcher<T>::DataPointsFilters::init()
-{
-	for (DataPointsFiltersIt it = this->begin(); it != this->end(); ++it)
-	{
-		(*it)->init();
-	}
+void PointMatcher<T>::DataPointsFilters::init() {
+  for (DataPointsFiltersIt it = this->begin(); it != this->end(); ++it) {
+    (*it)->init();
+  }
 }
 
 //! Apply this chain to cloud, mutates cloud
 template<typename T>
-void PointMatcher<T>::DataPointsFilters::apply(DataPoints& cloud)
-{
-	if (this->empty())
-		return;
+void PointMatcher<T>::DataPointsFilters::apply(DataPoints& cloud) {
+  if (this->empty())
+    return;
 
-	cloud.assertDescriptorConsistency();
-	const int nbPointsBeforeFilters(cloud.features.cols());
-	LOG_INFO_STREAM("Applying " << this->size() << " DataPoints filters - " << nbPointsBeforeFilters << " points in");
-	for (DataPointsFiltersIt it = this->begin(); it != this->end(); ++it)
-	{
-		const int nbPointsIn(cloud.features.cols());
-		if (nbPointsIn == 0) {
-			throw ConvergenceError("no points to filter");
-		}
+  cloud.assertDescriptorConsistency();
+  const int nbPointsBeforeFilters(cloud.features.cols());
+  LOG_INFO_STREAM("Applying " << this->size() << " DataPoints filters - " << nbPointsBeforeFilters << " points in");
+  for (DataPointsFiltersIt it = this->begin(); it != this->end(); ++it) {
+    const int nbPointsIn(cloud.features.cols());
+    if (nbPointsIn == 0) {
+      throw ConvergenceError("no points to filter");
+    }
 
-		(*it)->inPlaceFilter(cloud);
-		cloud.assertDescriptorConsistency();
+    (*it)->inPlaceFilter(cloud);
+    cloud.assertDescriptorConsistency();
 
-		const int nbPointsOut(cloud.features.cols());
-		LOG_INFO_STREAM("* " << (*it)->className << " - " << nbPointsOut << " points out (-" << (100 - double(nbPointsOut*100.)/nbPointsIn) << "\%)");
-	}
-	
-	const int nbPointsAfterFilters(cloud.features.cols());
-	LOG_INFO_STREAM("Applied " << this->size() << " filters - " << nbPointsAfterFilters << " points out (-" << (100 - double(nbPointsAfterFilters*100.)/nbPointsBeforeFilters) << "\%)");
+    const int nbPointsOut(cloud.features.cols());
+    LOG_INFO_STREAM("* " << (*it)->className << " - " << nbPointsOut << " points out (-" << (100 - double(nbPointsOut * 100.) / nbPointsIn) << "\%)");
+  }
+
+  const int nbPointsAfterFilters(cloud.features.cols());
+  LOG_INFO_STREAM("Applied " << this->size() << " filters - " << nbPointsAfterFilters << " points out (-" << (100 - double(nbPointsAfterFilters * 100.) / nbPointsBeforeFilters) << "\%)");
 }
 
 template struct PointMatcher<float>::DataPointsFilters;
